@@ -21,10 +21,16 @@ dotnet_diagnostic.CA2007.severity = none
 dotnet_diagnostic.CA1062.severity = none
 dotnet_diagnostic.CA1515.severity = none
 dotnet_diagnostic.CA1711.severity = none
+dotnet_diagnostic.CA1032.severity = none
+dotnet_diagnostic.CA1716.severity = none
 
-[tests/**.cs]
+[backend/tests/**.cs]
 dotnet_diagnostic.CA1707.severity = none
+dotnet_diagnostic.CA1861.severity = none
 dotnet_diagnostic.CA2000.severity = none
+
+[**/Migrations/*.cs]
+generated_code = true
 
 [*.{csproj,props,targets,xml}]
 indent_size = 2

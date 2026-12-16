@@ -1,0 +1,8 @@
+title = "blog-post-manager"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "UUIDs are identifiers in this project, not credentials"
+regexes = ['''(?i)\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b''']
