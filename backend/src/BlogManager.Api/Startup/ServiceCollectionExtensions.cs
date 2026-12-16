@@ -79,8 +79,11 @@ internal static class ServiceCollectionExtensions
         return services;
     }
 
-    private static void ConfigureJson(JsonSerializerOptions options) =>
+    private static void ConfigureJson(JsonSerializerOptions options)
+    {
+        options.NumberHandling = JsonNumberHandling.Strict;
         options.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false));
+    }
 
     private static void AddApiOpenApi(this IServiceCollection services) =>
         services.AddOpenApi(options => options.AddDocumentTransformer((document, _, _) =>
