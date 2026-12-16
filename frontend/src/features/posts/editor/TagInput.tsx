@@ -67,7 +67,7 @@ export function TagInput({ id, tags, onChange, onBlur, describedBy, invalid }: T
         }}
         disabled={full}
         placeholder={
-          full ? 'Tag limit reached' : tags.length === 0 ? 'Add a tag and press Enter' : 'Add another'
+          full ? 'Tag limit reached' : tags.length === 0 ? 'Add a tag and press Enter…' : 'Add another…'
         }
         aria-describedby={describedBy}
         aria-invalid={invalid}

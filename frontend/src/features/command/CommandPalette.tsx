@@ -38,10 +38,10 @@ export function CommandPalette({ open, onOpenChange, onShowShortcuts }: CommandP
       <Command.Input
         value={search}
         onValueChange={setSearch}
-        placeholder="Type a command or search posts"
+        placeholder="Type a command or search posts…"
         className="border-rule placeholder:text-muted/80 h-12 w-full border-b bg-transparent px-4 focus:outline-none"
       />
-      <Command.List className="max-h-80 overflow-y-auto p-1">
+      <Command.List className="max-h-80 overflow-y-auto overscroll-contain p-1">
         <Command.Empty className="text-muted px-3 py-6 text-sm">No commands match.</Command.Empty>
         {search.trim() ? (
           <Command.Group heading="Search" className="text-muted px-2 pt-2 text-xs">
@@ -50,7 +50,7 @@ export function CommandPalette({ open, onOpenChange, onShowShortcuts }: CommandP
               onSelect={() => go(`/?q=${encodeURIComponent(search.trim())}`)}
               className={itemClasses}
             >
-              Search posts for "{search.trim()}"
+              Search posts for “{search.trim()}”
             </Command.Item>
           </Command.Group>
         ) : null}

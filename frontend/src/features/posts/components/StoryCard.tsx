@@ -39,7 +39,7 @@ export function StoryCard({ post, index, className }: StoryProps) {
   return (
     <article className={cn('reveal group flex flex-col gap-3', className)} style={revealStyle(index)}>
       <Link to={`/posts/${post.slug}`} tabIndex={-1} aria-hidden="true">
-        <Cover seed={coverSeed(post)} />
+        <Cover seed={coverSeed(post)} className="aspect-[5/2] sm:aspect-[8/5]" />
       </Link>
       <h3 className="font-serif text-2xl leading-tight font-semibold text-balance">
         <Link to={`/posts/${post.slug}`} className="group-hover:text-accent transition-colors">

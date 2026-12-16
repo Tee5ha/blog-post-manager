@@ -93,8 +93,7 @@ function Article({ post }: { post: Post }) {
               </Link>
               <Button
                 variant="ghost"
-                size="sm"
-                className="px-2"
+                className="px-2 text-sm"
                 disabled={isDeleting}
                 onClick={() => setConfirming(true)}
               >
@@ -120,7 +119,7 @@ function Article({ post }: { post: Post }) {
         open={confirming}
         onOpenChange={setConfirming}
         title="Delete this post?"
-        description={`"${post.title}" will be removed from Folio. You can undo this for a few seconds afterwards.`}
+        description={`“${post.title}” will be removed from Folio. You can undo this for a few seconds afterwards.`}
         confirmLabel="Delete post"
         destructive
         onConfirm={() => void handleDelete()}

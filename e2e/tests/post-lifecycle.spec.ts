@@ -41,6 +41,10 @@ test('register, write, read, edit, delete and undo a post', async ({ page }) => 
   await expect(page.getByText('Post restored')).toBeVisible()
   await page.goto(postUrl)
   await expect(page.getByRole('heading', { level: 1, name: editedTitle })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Delete' }).click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Delete post' }).click()
+  await expect(page).toHaveURL(/\/$/)
 })
 
 test('protected pages send visitors to sign in and back', async ({ page }) => {

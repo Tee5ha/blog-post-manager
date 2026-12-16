@@ -12,7 +12,7 @@ export default function LoginPage() {
       title="Sign in"
       intro="Sign in to write, edit and publish posts."
       submitLabel="Sign in"
-      pendingLabel="Signing in"
+      pendingLabel="Signing in…"
       schema={loginSchema}
       onSubmit={(values) => login(values.email, values.password)}
       fields={[
