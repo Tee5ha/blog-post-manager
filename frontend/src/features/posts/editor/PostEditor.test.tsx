@@ -54,7 +54,7 @@ describe('post editor', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Save draft' }))
 
     expect(await screen.findByText('That title is already taken.')).toBeInTheDocument()
-    expect(screen.getByRole('textbox', { name: 'Title' })).toHaveFocus()
+    await waitFor(() => expect(screen.getByRole('textbox', { name: 'Title' })).toHaveFocus())
   })
 
   it('creates a post and opens it', async () => {

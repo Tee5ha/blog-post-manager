@@ -18,7 +18,7 @@ export function Field({ id: providedId, label, error, hint, className, children 
   const id = providedId ?? generatedId
   const hintId = `${id}-hint`
   const errorId = `${id}-error`
-  const describedBy = [hint ? hintId : null, error ? errorId : null].filter(Boolean).join(' ') || undefined
+  const describedBy = error ? errorId : hint ? hintId : undefined
 
   return (
     <div className={cn('flex flex-col gap-1.5', className)}>
