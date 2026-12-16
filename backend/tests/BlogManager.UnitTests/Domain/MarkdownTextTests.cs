@@ -13,6 +13,14 @@ public sealed class MarkdownTextTests
     }
 
     [Fact]
+    public void Plain_text_keeps_punctuation_and_identifiers_next_to_inline_code()
+    {
+        const string markdown = "Retry a `POST /payments`, then check `amount_minor`.\n\n> Quoted *text*.";
+
+        MarkdownText.ToPlainText(markdown).ShouldBe("Retry a POST /payments, then check amount_minor. Quoted text.");
+    }
+
+    [Fact]
     public void Excerpt_uses_prose_and_skips_headings_lists_and_quotes()
     {
         const string markdown = "# Title\n\nFirst paragraph.\n\n- list item\n\n> quote\n\nSecond paragraph.";

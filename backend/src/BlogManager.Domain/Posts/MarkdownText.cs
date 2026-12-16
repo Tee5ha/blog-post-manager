@@ -12,6 +12,7 @@ public static partial class MarkdownText
         text = Image().Replace(text, " ");
         text = Link().Replace(text, "$1");
         text = Syntax().Replace(text, " ");
+        text = InlineMarker().Replace(text, string.Empty);
         return Whitespace().Replace(text, " ").Trim();
     }
 
@@ -58,8 +59,11 @@ public static partial class MarkdownText
     [GeneratedRegex(@"\[([^\]]*)\]\([^)]*\)")]
     private static partial Regex Link();
 
-    [GeneratedRegex(@"(^|\s)#{1,6}\s|[*_`>~|]|^\s*[-+]\s|^\s*\d+\.\s", RegexOptions.Multiline)]
+    [GeneratedRegex(@"(^|\s)#{1,6}\s|^\s*>\s?|^\s*[-+*]\s|^\s*\d+\.\s|\|", RegexOptions.Multiline)]
     private static partial Regex Syntax();
+
+    [GeneratedRegex(@"[`*~]|(?<!\w)_|_(?!\w)")]
+    private static partial Regex InlineMarker();
 
     [GeneratedRegex(@"\s+")]
     private static partial Regex Whitespace();
