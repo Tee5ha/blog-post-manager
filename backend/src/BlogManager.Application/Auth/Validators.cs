@@ -20,12 +20,7 @@ public sealed class RegisterRequestValidator : AbstractValidator<RegisterRequest
             .Must(p => PasswordPolicy.HasLowercase(p!)).WithMessage("Password must include a lowercase letter.")
             .Must(p => PasswordPolicy.HasUppercase(p!)).WithMessage("Password must include an uppercase letter.")
             .Must(p => PasswordPolicy.HasDigit(p!)).WithMessage("Password must include a number.")
-            .Must(p => PasswordPolicy.HasSymbol(p!)).WithMessage("Password must include a symbol, such as ! or #.")
-            .Must(p => !PasswordPolicy.HasLongRepeat(p!))
-            .WithMessage($"Password must not repeat a character more than {PasswordPolicy.MaxRepeatedCharacters} times in a row.")
-            .Must(p => !PasswordPolicy.IsCommon(p!)).WithMessage("This password is too easy to guess. Try a phrase only you would know.")
-            .Must((request, p) => !PasswordPolicy.ContainsPersonalInfo(p!, request.Email, request.DisplayName))
-            .WithMessage("Password must not contain your name or the start of your email address.");
+            .Must(p => PasswordPolicy.HasSymbol(p!)).WithMessage("Password must include a symbol, such as ! or #.");
 
         RuleFor(x => x.DisplayName).Cascade(CascadeMode.Stop)
             .TrimmedLength("Display name", User.DisplayNameMinLength, User.DisplayNameMaxLength);

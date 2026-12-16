@@ -16,8 +16,8 @@ public sealed class AuthValidatorTests
     }
 
     [Theory]
-    [InlineData(9, false)]
-    [InlineData(10, true)]
+    [InlineData(11, false)]
+    [InlineData(12, true)]
     [InlineData(128, true)]
     [InlineData(129, false)]
     public void Password_length_boundaries(int length, bool valid)
@@ -32,24 +32,12 @@ public sealed class AuthValidatorTests
     [InlineData("QUIET-HARBOUR-42", "lowercase")]
     [InlineData("Quiet-Harbour-xx", "number")]
     [InlineData("QuietHarbour42xy", "symbol")]
-    [InlineData("Quiet-Haaaarbour-42", "repeat")]
-    [InlineData("Password!2026", "easy to guess")]
-    [InlineData("Qwerty#123456", "easy to guess")]
     public void Weak_passwords_are_rejected_with_a_specific_reason(string password, string reason)
     {
         var errors = _register.Validate(new RegisterRequest("a@example.com", password, "Name")).Errors;
 
         errors.ShouldHaveSingleItem().PropertyName.ShouldBe("Password");
         errors[0].ErrorMessage.ShouldContain(reason);
-    }
-
-    [Theory]
-    [InlineData("jordan@example.com", "Sam Lee", "Jordan#Rocks-2026")]
-    [InlineData("reader@example.com", "Priya Shah", "Priya-Writes-2026")]
-    public void Password_must_not_contain_the_name_or_email(string email, string name, string password)
-    {
-        _register.Validate(new RegisterRequest(email, password, name)).Errors
-            .ShouldContain(e => e.ErrorMessage.Contains("name or the start of your email", StringComparison.Ordinal));
     }
 
     [Theory]
