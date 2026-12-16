@@ -34,6 +34,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } finally {
       session.set(null)
       queryClient.removeQueries({ queryKey: ['posts', 'mine'] })
+      queryClient.removeQueries({ queryKey: ['reading'] })
     }
   }, [queryClient])
 

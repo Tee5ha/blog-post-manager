@@ -50,21 +50,9 @@ internal sealed class PostRepository(AppDbContext db) : IPostRepository
             _ => query.OrderByDescending(p => p.PublishedAt ?? p.CreatedAt).ThenByDescending(p => p.Id),
         };
 
-        var items = await ordered
-            .Skip((criteria.Page - 1) * criteria.PageSize)
-            .Take(criteria.PageSize)
-            .Select(p => new PostSummaryDto(
-                p.Id,
-                p.Title,
-                p.Slug,
-                p.Excerpt,
-                p.Tags.OrderBy(t => t.Name).Select(t => t.Name).ToList(),
-                p.Status,
-                new AuthorDto(p.AuthorId, p.Author!.DisplayName),
-                p.PublishedAt,
-                p.CreatedAt,
-                p.UpdatedAt,
-                p.ReadingTimeMinutes))
+        var items = await PostSummaries.Project(ordered
+                .Skip((criteria.Page - 1) * criteria.PageSize)
+                .Take(criteria.PageSize))
             .ToListAsync(cancellationToken);
 
         return new PagedResult<PostSummaryDto>(items, totalCount);

@@ -4,7 +4,7 @@ import { passwordRequirements } from './credentials'
 
 export function PasswordChecklist({ password }: { password: string }) {
   return (
-    <ul aria-label="Password requirements" className="grid gap-1 text-xs sm:grid-cols-2">
+    <ul aria-label="Strength requirements" className="grid gap-1 text-xs sm:grid-cols-2">
       {passwordRequirements.map((requirement) => {
         const met = requirement.met(password)
         return (

@@ -2,6 +2,7 @@ using BlogManager.Application.Assist;
 using BlogManager.Application.Auth;
 using BlogManager.Application.Common;
 using BlogManager.Application.Posts;
+using BlogManager.Application.Reading;
 using BlogManager.Infrastructure.Assist;
 using BlogManager.Infrastructure.Auth;
 using BlogManager.Infrastructure.Persistence;
@@ -29,6 +30,7 @@ public static class DependencyInjection
         services.AddScoped<ITagRepository, TagRepository>();
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
+        services.AddScoped<IReadingRepository, ReadingRepository>();
         services.AddScoped<DataSeeder>();
 
         services.AddSingleton(TimeProvider.System);

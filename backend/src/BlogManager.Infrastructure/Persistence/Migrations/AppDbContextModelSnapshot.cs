@@ -136,6 +136,76 @@ namespace BlogManager.Infrastructure.Persistence.Migrations
                     b.ToTable("tags", (string)null);
                 });
 
+            modelBuilder.Entity("BlogManager.Domain.Reading.Bookmark", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<Guid>("PostId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("post_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.HasKey("UserId", "PostId")
+                        .HasName("pk_bookmarks");
+
+                    b.HasIndex("PostId")
+                        .HasDatabaseName("ix_bookmarks_post_id");
+
+                    b.HasIndex("UserId", "CreatedAt")
+                        .HasDatabaseName("ix_bookmarks_user_id_created_at");
+
+                    b.ToTable("bookmarks", (string)null);
+                });
+
+            modelBuilder.Entity("BlogManager.Domain.Reading.PostNote", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(5000)
+                        .HasColumnType("character varying(5000)")
+                        .HasColumnName("body");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("PostId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("post_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_post_notes");
+
+                    b.HasIndex("PostId")
+                        .HasDatabaseName("ix_post_notes_post_id");
+
+                    b.HasIndex("UserId", "PostId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_post_notes_user_id_post_id");
+
+                    b.HasIndex("UserId", "UpdatedAt")
+                        .HasDatabaseName("ix_post_notes_user_id_updated_at");
+
+                    b.ToTable("post_notes", (string)null);
+                });
+
             modelBuilder.Entity("BlogManager.Domain.Users.RefreshToken", b =>
                 {
                     b.Property<Guid>("Id")
@@ -269,6 +339,40 @@ namespace BlogManager.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_posts_users_author_id");
 
                     b.Navigation("Author");
+                });
+
+            modelBuilder.Entity("BlogManager.Domain.Reading.Bookmark", b =>
+                {
+                    b.HasOne("BlogManager.Domain.Posts.Post", null)
+                        .WithMany()
+                        .HasForeignKey("PostId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_bookmarks_posts_post_id");
+
+                    b.HasOne("BlogManager.Domain.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_bookmarks_users_user_id");
+                });
+
+            modelBuilder.Entity("BlogManager.Domain.Reading.PostNote", b =>
+                {
+                    b.HasOne("BlogManager.Domain.Posts.Post", null)
+                        .WithMany()
+                        .HasForeignKey("PostId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_post_notes_posts_post_id");
+
+                    b.HasOne("BlogManager.Domain.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_post_notes_users_user_id");
                 });
 
             modelBuilder.Entity("BlogManager.Domain.Users.RefreshToken", b =>
