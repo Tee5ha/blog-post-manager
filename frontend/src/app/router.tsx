@@ -36,6 +36,7 @@ export const routes = [
           { path: 'posts/:slug', lazy: page(() => import('@/features/posts/PostPage')) },
           { path: 'posts/:id/edit', lazy: guarded(() => import('@/features/posts/EditPostPage')) },
           { path: 'me/posts', lazy: guarded(() => import('@/features/posts/MyPostsPage')) },
+          { path: 'me/library', lazy: guarded(() => import('@/features/reading/LibraryPage')) },
           { path: 'login', lazy: page(() => import('@/features/auth/LoginPage')) },
           { path: 'register', lazy: page(() => import('@/features/auth/RegisterPage')) },
           { path: '*', Component: NotFoundPage },

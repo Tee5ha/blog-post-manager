@@ -11,6 +11,12 @@ export type TagCount = Schemas['TagDto']
 export type User = Schemas['UserDto']
 export type AuthResponse = Schemas['AuthResponse']
 export type ContentSuggestions = Schemas['ContentSuggestions']
+export type ReadingState = Schemas['ReadingStateDto']
+export type Note = Schemas['NoteDto']
+export type Bookmark = Schemas['BookmarkDto']
+export type NotedPost = Schemas['NotedPostDto']
+export type PagedBookmarks = Schemas['PagedResponseOfBookmarkDto']
+export type PagedNotes = Schemas['PagedResponseOfNotedPostDto']
 
 export interface SavePostInput {
   title: string

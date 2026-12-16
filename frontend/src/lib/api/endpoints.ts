@@ -2,9 +2,13 @@ import { request, toQueryString } from './client'
 import type {
   AuthResponse,
   ContentSuggestions,
+  Note,
+  PagedBookmarks,
+  PagedNotes,
   PagedPosts,
   Post,
   PostListParams,
+  ReadingState,
   SavePostInput,
   TagCount,
   User,
@@ -89,5 +93,29 @@ export const assistApi = {
         body: { title, content },
       })
     ).data
+  },
+}
+
+export const readingApi = {
+  async state(postId: string, signal?: AbortSignal): Promise<ReadingState> {
+    return (await request<ReadingState>(`/v1/me/reading/${postId}`, { signal })).data
+  },
+  async bookmark(postId: string): Promise<void> {
+    await request<undefined>(`/v1/me/bookmarks/${postId}`, { method: 'PUT' })
+  },
+  async unbookmark(postId: string): Promise<void> {
+    await request<undefined>(`/v1/me/bookmarks/${postId}`, { method: 'DELETE' })
+  },
+  async bookmarks(page: number, signal?: AbortSignal): Promise<PagedBookmarks> {
+    return (await request<PagedBookmarks>(`/v1/me/bookmarks${toQueryString({ page })}`, { signal })).data
+  },
+  async saveNote(postId: string, body: string): Promise<Note> {
+    return (await request<Note>(`/v1/me/notes/${postId}`, { method: 'PUT', body: { body } })).data
+  },
+  async deleteNote(postId: string): Promise<void> {
+    await request<undefined>(`/v1/me/notes/${postId}`, { method: 'DELETE' })
+  },
+  async notes(page: number, signal?: AbortSignal): Promise<PagedNotes> {
+    return (await request<PagedNotes>(`/v1/me/notes${toQueryString({ page })}`, { signal })).data
   },
 }

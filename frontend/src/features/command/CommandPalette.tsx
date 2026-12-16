@@ -66,6 +66,9 @@ export function CommandPalette({ open, onOpenChange, onShowShortcuts }: CommandP
               <Command.Item onSelect={() => go('/me/posts')} className={itemClasses}>
                 My posts
               </Command.Item>
+              <Command.Item onSelect={() => go('/me/library')} className={itemClasses}>
+                Library: saved posts and notes
+              </Command.Item>
             </>
           ) : (
             <>

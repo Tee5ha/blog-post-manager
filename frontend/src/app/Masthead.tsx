@@ -41,6 +41,9 @@ export function Masthead({ onOpenPalette }: { onOpenPalette: () => void }) {
               <NavLink to="/me/posts" className={navLinkClasses}>
                 My posts
               </NavLink>
+              <NavLink to="/me/library" className={navLinkClasses}>
+                Library
+              </NavLink>
               <button
                 type="button"
                 onClick={() => void logout()}

@@ -114,7 +114,7 @@ Items marked **Bonus** were optional in the brief.
 | Input validation | FluentValidation for every request, with field-keyed error messages. Domain invariants are enforced again in the entities | [`Posts/Validators.cs`](backend/src/BlogManager.Application/Posts/Validators.cs), [`Post.cs`](backend/src/BlogManager.Domain/Posts/Post.cs) |
 | SOLID principles | Layers depend inward through interfaces. Services have one job each. New AI providers plug in without changing callers (`IContentAssistant`). Resource-based authorization sits outside the services | [Architecture](#architecture), [ADR 1](docs/adr/0001-layered-monolith.md) |
 | Database | PostgreSQL 17 with EF Core 10 migrations, snake_case naming, indexes, a soft-delete filter and `xmin` concurrency | [`Persistence/`](backend/src/BlogManager.Infrastructure/Persistence) |
-| Unit tests | 156 xUnit tests over Domain and Application, with 93.7% line and 90.9% branch coverage | [`BlogManager.UnitTests`](backend/tests/BlogManager.UnitTests) |
+| Unit tests | 192 xUnit tests over Domain and Application, with 92.5% line and 88.7% branch coverage | [`BlogManager.UnitTests`](backend/tests/BlogManager.UnitTests) |
 | **Bonus:** Docker | Multi-stage, non-root images with health checks. Compose runs the database, API and nginx | [`docker-compose.yml`](docker-compose.yml), [`backend/Dockerfile`](backend/Dockerfile), [`frontend/Dockerfile`](frontend/Dockerfile) |
 | **React UI** | React 19, TypeScript in strict mode, Vite | [`frontend/src`](frontend/src) |
 | Form to add a post | One editor for create and edit, validated on blur and on submit | [`PostEditor.tsx`](frontend/src/features/posts/editor/PostEditor.tsx), [`NewPostPage.tsx`](frontend/src/features/posts/NewPostPage.tsx) |
@@ -130,6 +130,7 @@ Items marked **Bonus** were optional in the brief.
 ## Additional features
 
 - **Accounts and ownership:** registration, sign-in, refresh-token rotation with reuse detection, lockout after repeated failures. Only the author or an admin can edit or delete a post.
+- **Library of saved posts and private notes:** signed-in readers can save any post and keep a private note on it, written in a panel beside the article and saved automatically. **Library** lists saved posts and notes. Notes are visible only to the person who wrote them, admins included.
 - **Drafts and publishing:** drafts are private to their author. **My posts** lists both drafts and published posts.
 - **Search, tags, sorting and pagination**, all in the database, all reflected in the URL so views can be shared.
 - **Safe concurrent editing:** ETag / `If-Match` with a dialog to reload or overwrite ([ADR 2](docs/adr/0002-optimistic-concurrency-with-etags.md)).
@@ -226,10 +227,10 @@ The brief is a blog manager, so Folio borrows from the financial press: a paper 
 
 | Suite | Tools | Count | Notes |
 | --- | --- | --- | --- |
-| Backend unit | xUnit v3, NSubstitute, Shouldly | 156 | 93.7% line and 90.9% branch coverage of Domain + Application (coverlet) |
-| Backend integration | xUnit v3, WebApplicationFactory, Testcontainers PostgreSQL | 40 | CRUD, validation and error shapes, auth flows, ownership, ETags, soft delete, search and paging, rate limits, health |
-| Frontend | Vitest, Testing Library, MSW | 24 | Lists and states, post view, sanitising, editor validation, server error mapping, conflicts, delete and undo, protected routes |
-| End-to-end | Playwright, axe-core | 8 | Register → write → read → edit → delete → undo, sign-in redirects, and axe scans of the home, post and editor pages in both themes with zero serious or critical issues |
+| Backend unit | xUnit v3, NSubstitute, Shouldly | 192 | 92.5% line and 88.7% branch coverage of Domain + Application (coverlet) |
+| Backend integration | xUnit v3, WebApplicationFactory, Testcontainers PostgreSQL | 46 | CRUD, validation and error shapes, auth flows, ownership, ETags, soft delete, search and paging, rate limits, health, bookmarks and notes including privacy |
+| Frontend | Vitest, Testing Library, MSW | 47 | Lists and states, post view, sanitising, editor validation, server error mapping, conflicts, delete and undo, protected routes, saving and notes, the library, email and password rules |
+| End-to-end | Playwright, axe-core | 9 | Register → write → read → edit → delete → undo, save a post and keep a note, sign-in redirects, and axe scans of the home, post, editor and library pages in both themes with zero serious or critical issues |
 
 ```bash
 # backend (from backend/)
@@ -267,6 +268,10 @@ Interactive reference: http://localhost:8080/scalar/v1. All errors are `applicat
 | `POST` | `/api/v1/auth/refresh`, `/logout` | Refresh cookie | Rotates or revokes the refresh token |
 | `GET` | `/api/v1/auth/me` | Required | The current user |
 | `POST` | `/api/v1/assist/suggestions` | Required | Title, excerpt and tag suggestions, with their source |
+| `GET` | `/api/v1/me/reading/{postId}` | Required | Whether you saved the post, and your note |
+| `GET` | `/api/v1/me/bookmarks`, `/api/v1/me/notes` | Required | Your saved posts and your notes, paged |
+| `PUT`, `DELETE` | `/api/v1/me/bookmarks/{postId}` | Required | Save or unsave a post. Idempotent, `204` |
+| `PUT`, `DELETE` | `/api/v1/me/notes/{postId}` | Required | Create or replace your note (up to 5,000 characters), or delete it |
 | `GET` | `/health/live`, `/health/ready` | None | Liveness, and readiness including the database |
 
 ## How I used AI tools
@@ -282,4 +287,4 @@ Interactive reference: http://localhost:8080/scalar/v1. All errors are `applicat
 - **Search uses `ILIKE`.** It is fine at this size. PostgreSQL full-text search with a GIN index would scale further and rank results.
 - **Rate limits are per instance.** Several API instances would need a shared store such as Redis.
 - **Autosaved drafts live in one browser.** Server-side draft revisions would let authors switch devices.
-- **Frontend coverage is 74% of lines.** The command palette, keyboard shortcuts and the editor's focus and split views have no automated tests yet.
+- **Frontend coverage is 77% of lines.** The command palette, keyboard shortcuts and the editor's focus and split views have no automated tests yet.
