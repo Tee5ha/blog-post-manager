@@ -1,3 +1,4 @@
+using BlogManager.Application.Assist;
 using BlogManager.Application.Auth;
 using BlogManager.Application.Posts;
 using FluentValidation;
@@ -12,6 +13,7 @@ public static class DependencyInjection
         services.AddValidatorsFromAssemblyContaining<SavePostRequestValidator>(ServiceLifetime.Singleton, includeInternalTypes: true);
         services.AddScoped<IPostService, PostService>();
         services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IAssistService, AssistService>();
         return services;
     }
 }
