@@ -51,7 +51,7 @@ test('protected pages send visitors to sign in and back', async ({ page }) => {
   await page.goto('/me/posts')
   await expect(page).toHaveURL(/\/login\?from=%2Fme%2Fposts/)
   await page.getByLabel('Email').fill('writer@example.com')
-  await page.getByLabel('Password').fill('Writer#Demo2026')
+  await page.getByLabel('Password').fill('Ledger#Demo2026')
   await page.getByRole('button', { name: 'Sign in' }).click()
   await expect(page.getByRole('heading', { name: 'My posts' })).toBeVisible()
 })

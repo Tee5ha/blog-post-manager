@@ -10,9 +10,9 @@ namespace BlogManager.IntegrationTests.Support;
 public abstract class ApiTestBase(PostgresFixture database) : IAsyncLifetime
 {
     public const string AdminEmail = "admin@example.com";
-    public const string AdminPassword = "Admin#Demo2026";
+    public const string AdminPassword = "Atlas#Demo2026";
     public const string WriterEmail = "writer@example.com";
-    public const string WriterPassword = "Writer#Demo2026";
+    public const string WriterPassword = "Ledger#Demo2026";
 
     protected static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
@@ -53,7 +53,7 @@ public abstract class ApiTestBase(PostgresFixture database) : IAsyncLifetime
     {
         var client = Factory.CreateClient();
         var email = $"user-{Guid.NewGuid():N}@example.com";
-        var response = await client.PostAsJsonAsync("/api/v1/auth/register", new RegisterRequest(email, "a-long-password", "Test User"), Ct);
+        var response = await client.PostAsJsonAsync("/api/v1/auth/register", new RegisterRequest(email, "Long&Unique-2026", "Test User"), Ct);
         response.EnsureSuccessStatusCode();
         var auth = await response.Content.ReadFromJsonAsync<AuthResponse>(Json, Ct);
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", auth!.AccessToken);

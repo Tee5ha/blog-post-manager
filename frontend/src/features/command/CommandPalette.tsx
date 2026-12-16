@@ -31,18 +31,18 @@ export function CommandPalette({ open, onOpenChange, onShowShortcuts }: CommandP
     <Command.Dialog
       open={open}
       onOpenChange={onOpenChange}
-      label="Search and commands"
+      label="Search"
       overlayClassName="fixed inset-0 z-40 bg-ink/40"
       contentClassName="fixed top-[12vh] left-1/2 z-50 w-[min(92vw,36rem)] -translate-x-1/2 border border-rule-strong bg-paper"
     >
       <Command.Input
         value={search}
         onValueChange={setSearch}
-        placeholder="Type a command or search posts…"
+        placeholder="Search posts or jump to a page…"
         className="border-rule placeholder:text-muted/80 h-12 w-full border-b bg-transparent px-4 focus:outline-none"
       />
       <Command.List className="max-h-80 overflow-y-auto overscroll-contain p-1">
-        <Command.Empty className="text-muted px-3 py-6 text-sm">No commands match.</Command.Empty>
+        <Command.Empty className="text-muted px-3 py-6 text-sm">No posts or actions match.</Command.Empty>
         {search.trim() ? (
           <Command.Group heading="Search" className="text-muted px-2 pt-2 text-xs">
             <Command.Item

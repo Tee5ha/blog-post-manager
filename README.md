@@ -48,8 +48,8 @@ The database is migrated and seeded on first start with 12 posts (two of them dr
 
 | Role | Email | Password |
 | --- | --- | --- |
-| Admin (can edit any post) | `admin@example.com` | `Admin#Demo2026` |
-| Writer | `writer@example.com` | `Writer#Demo2026` |
+| Admin (can edit any post) | `admin@example.com` | `Atlas#Demo2026` |
+| Writer | `writer@example.com` | `Ledger#Demo2026` |
 
 You can also create your own account from the **Create account** link. To start from an empty database, run `docker compose down -v`.
 
@@ -137,7 +137,7 @@ Items marked **Bonus** were optional in the brief.
 - **Writing assistant:** suggests titles, an excerpt and tags. It uses an LLM when configured and falls back to built-in rules ([ADR 7](docs/adr/0007-ai-assistant-with-fallback.md)).
 - **Editor comforts:** Markdown with write, preview and split views; a focus mode; autosave to the browser with a restore prompt; a warning before leaving with unsaved changes; `Ctrl+S` to save.
 - **Reading comforts:** a reading progress bar, a table of contents that tracks your position, reading time, and excerpts generated when the author leaves them blank.
-- **Keyboard and command palette:** `Ctrl+K` for commands and search, `/` to search, `N` for a new post, `?` for the shortcut list.
+- **Keyboard and command palette:** `Ctrl+K` to search posts and jump between pages, `/` to search, `N` for a new post, `?` for the shortcut list.
 - **Light and dark editions**, following the system setting until you choose.
 - **Operations:** liveness and readiness health checks, rate limiting, request size limits, OpenAPI with a Scalar UI, and CI on every push.
 
@@ -212,7 +212,7 @@ The brief is a blog manager, so Folio borrows from the financial press: a paper 
 
 ## Security
 
-- Passwords hashed with ASP.NET Core Identity's PBKDF2 hasher. Account lockout after five failures. Uniform error messages, and timing equalised for unknown emails.
+- Passwords hashed with ASP.NET Core Identity's PBKDF2 hasher. A password policy on both server and client: 10–128 characters with upper and lower case, a number and a symbol, no long repeated runs, no common words, and nothing taken from the user's name or email. The sign-up form shows the requirements live. Emails are checked against a strict address pattern. Account lockout after five failures. Uniform error messages, and timing equalised for unknown emails.
 - Short-lived JWT access tokens (HS256, validated issuer, audience, lifetime and key; 30-second clock skew). Rotating, hashed refresh tokens with reuse detection.
 - Resource-based authorization: only the author or an admin can change a post. Other users' drafts return `404`, so their existence is not revealed.
 - Rate limits on sign-in, writes and AI calls, with `429` problem details and `Retry-After`.

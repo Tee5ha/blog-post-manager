@@ -1,4 +1,4 @@
-import { useRef, useState, type SubmitEvent } from 'react'
+import { useRef, useState, type ReactNode, type SubmitEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import type { z } from 'zod'
 import { Button } from '@/components/ui/button'
@@ -12,6 +12,7 @@ interface FieldSpec {
   type: 'text' | 'email' | 'password'
   autoComplete: string
   hint?: string
+  assist?: (value: string) => ReactNode
 }
 
 interface AuthFormProps<T> {
@@ -40,6 +41,7 @@ export function AuthForm<T>({
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
+  const [assistValues, setAssistValues] = useState<Record<string, string>>({})
   const formRef = useRef<HTMLFormElement>(null)
   const redirectTo = safeRedirect(params.get('from'))
 
@@ -93,19 +95,30 @@ export function AuthForm<T>({
           </p>
         ) : null}
         {fields.map((field) => (
-          <Field key={field.name} label={field.label} error={errors[field.name]} hint={field.hint}>
-            {({ id, describedBy, invalid }) => (
-              <Input
-                id={id}
-                name={field.name}
-                type={field.type}
-                autoComplete={field.autoComplete}
-                aria-describedby={describedBy}
-                aria-invalid={invalid}
-                spellCheck={false}
-              />
-            )}
-          </Field>
+          <div key={field.name} className="flex flex-col gap-2">
+            <Field label={field.label} error={errors[field.name]} hint={field.hint}>
+              {({ id, describedBy, invalid }) => (
+                <Input
+                  id={id}
+                  name={field.name}
+                  type={field.type}
+                  autoComplete={field.autoComplete}
+                  aria-describedby={describedBy}
+                  aria-invalid={invalid}
+                  spellCheck={false}
+                  onChange={
+                    field.assist
+                      ? (event) => {
+                          const { value } = event.currentTarget
+                          setAssistValues((current) => ({ ...current, [field.name]: value }))
+                        }
+                      : undefined
+                  }
+                />
+              )}
+            </Field>
+            {field.assist?.(assistValues[field.name] ?? '')}
+          </div>
         ))}
         <Button type="submit" disabled={pending} className="mt-2">
           {pending ? pendingLabel : submitLabel}

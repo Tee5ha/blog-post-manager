@@ -25,7 +25,7 @@ export function Masthead({ onOpenPalette }: { onOpenPalette: () => void }) {
             aria-keyshortcuts="Control+K Meta+K"
           >
             <Search aria-hidden="true" className="size-4" />
-            <span className="sr-only sm:not-sr-only">Search and commands</span>
+            <span className="sr-only sm:not-sr-only">Search</span>
             <kbd
               aria-hidden="true"
               className="border-rule hidden border px-1 font-mono text-[11px] sm:inline"

@@ -13,7 +13,7 @@ public sealed class AuthFlowTests(PostgresFixture database) : ApiTestBase(databa
         var client = Anonymous();
         var email = $"flow-{Guid.NewGuid():N}@example.com";
 
-        var response = await client.PostAsJsonAsync("/api/v1/auth/register", new RegisterRequest(email, "a-long-password", "Flow User"), Ct);
+        var response = await client.PostAsJsonAsync("/api/v1/auth/register", new RegisterRequest(email, "Long&Unique-2026", "Flow User"), Ct);
 
         response.StatusCode.ShouldBe(HttpStatusCode.Created);
         var cookie = response.Headers.GetValues("Set-Cookie").Single();
@@ -28,7 +28,7 @@ public sealed class AuthFlowTests(PostgresFixture database) : ApiTestBase(databa
     [Fact]
     public async Task Duplicate_registration_conflicts()
     {
-        var response = await Anonymous().PostAsJsonAsync("/api/v1/auth/register", new RegisterRequest(WriterEmail, "a-long-password", "Copycat"), Ct);
+        var response = await Anonymous().PostAsJsonAsync("/api/v1/auth/register", new RegisterRequest(WriterEmail, "Long&Unique-2026", "Copycat"), Ct);
 
         response.StatusCode.ShouldBe(HttpStatusCode.Conflict);
     }
@@ -50,7 +50,7 @@ public sealed class AuthFlowTests(PostgresFixture database) : ApiTestBase(databa
     {
         var client = Anonymous();
         var email = $"rotate-{Guid.NewGuid():N}@example.com";
-        var register = await client.PostAsJsonAsync("/api/v1/auth/register", new RegisterRequest(email, "a-long-password", "Rotator"), Ct);
+        var register = await client.PostAsJsonAsync("/api/v1/auth/register", new RegisterRequest(email, "Long&Unique-2026", "Rotator"), Ct);
         var original = CookieValue(register);
 
         var refreshed = await RefreshWithAsync(original);
@@ -66,7 +66,7 @@ public sealed class AuthFlowTests(PostgresFixture database) : ApiTestBase(databa
     public async Task Logout_revokes_the_refresh_token()
     {
         var client = Anonymous();
-        var register = await client.PostAsJsonAsync("/api/v1/auth/register", new RegisterRequest($"out-{Guid.NewGuid():N}@example.com", "a-long-password", "Leaver"), Ct);
+        var register = await client.PostAsJsonAsync("/api/v1/auth/register", new RegisterRequest($"out-{Guid.NewGuid():N}@example.com", "Long&Unique-2026", "Leaver"), Ct);
         var token = CookieValue(register);
 
         using var logout = new HttpRequestMessage(HttpMethod.Post, "/api/v1/auth/logout");
