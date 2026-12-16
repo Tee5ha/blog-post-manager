@@ -15,8 +15,13 @@ function subscribe(listener: () => void): () => void {
   return () => listeners.delete(listener)
 }
 
+const themeColors: Record<Theme, string> = { light: '#eef0e8', dark: '#0e1512' }
+
 export function setTheme(theme: Theme): void {
   document.documentElement.dataset.theme = theme
+  for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
+    meta.content = themeColors[theme]
+  }
   try {
     localStorage.setItem(storageKey, theme)
   } catch {

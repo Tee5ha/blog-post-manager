@@ -248,10 +248,10 @@ export function PostEditor({ mode, heading, initial, draftKey, save, conflict }:
           </Button>
           <Button variant="secondary" size="sm" onClick={requestSuggestions} disabled={suggest.isPending}>
             <Sparkles aria-hidden="true" className="size-4" />
-            {suggest.isPending ? 'Suggesting' : 'Suggest'}
+            {suggest.isPending ? 'Suggesting…' : 'Suggest'}
           </Button>
           <Button type="submit" size="sm" disabled={saving}>
-            {saving ? 'Saving' : submitLabel}
+            {saving ? 'Saving…' : submitLabel}
           </Button>
         </div>
       </div>
@@ -335,7 +335,7 @@ export function PostEditor({ mode, heading, initial, draftKey, save, conflict }:
                 aria-describedby={describedBy}
                 aria-invalid={invalid}
                 maxLength={postRules.titleMax + 20}
-                placeholder="A headline that says what the post is about"
+                placeholder="A headline that says what the post is about…"
                 className="h-auto py-2 font-serif text-2xl font-semibold sm:text-3xl"
               />
             )}
@@ -377,7 +377,7 @@ export function PostEditor({ mode, heading, initial, draftKey, save, conflict }:
                 onBlur={() => form.blurField('content')}
                 aria-describedby={errors.content ? 'post-content-error' : 'post-content-hint'}
                 aria-invalid={Boolean(errors.content)}
-                placeholder="Write in Markdown. Use ## for section headings and > for a pull quote."
+                placeholder="Write in Markdown. Use ## for section headings and > for a pull quote…"
                 className={cn('min-h-[28rem] resize-y font-mono text-sm', view === 'preview' && 'hidden')}
               />
               {view !== 'write' ? (

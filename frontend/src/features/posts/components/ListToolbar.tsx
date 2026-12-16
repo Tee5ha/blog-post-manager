@@ -37,7 +37,7 @@ export function ListToolbar(props: ListToolbarProps) {
             aria-label="Search posts"
             value={props.search}
             onChange={(event) => props.onSearchChange(event.target.value)}
-            placeholder="Search titles and text"
+            placeholder="Search titles and text…"
             maxLength={100}
             autoComplete="off"
             className="placeholder:text-muted/80 h-full w-full bg-transparent focus:outline-none"
@@ -57,7 +57,7 @@ export function ListToolbar(props: ListToolbarProps) {
             id="sort"
             value={props.sort}
             onChange={(event) => props.onSortChange(event.target.value as PostSort)}
-            className="border-rule bg-surface hover:border-muted h-10 border px-2 text-sm"
+            className="border-rule bg-surface text-ink hover:border-muted h-10 border px-2 text-sm"
           >
             {Object.entries(sortLabels).map(([value, label]) => (
               <option key={value} value={value}>
@@ -92,17 +92,21 @@ export function ListToolbar(props: ListToolbarProps) {
         </div>
       </div>
       {topTags.length > 0 ? (
-        <ul aria-label="Filter by tag" className="flex flex-wrap gap-2">
+        <ul
+          aria-label="Filter by tag"
+          className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0"
+        >
           {topTags.map((tag) => {
             const active = props.activeTag === tag.name
             return (
               <li key={tag.name}>
                 <button
                   type="button"
+                  translate="no"
                   aria-pressed={active}
                   onClick={() => props.onTagChange(active ? undefined : tag.name)}
                   className={cn(
-                    'h-8 border px-3 font-mono text-xs transition-colors',
+                    'h-8 border px-3 font-mono text-xs whitespace-nowrap transition-colors',
                     active ? 'border-ink bg-ink text-paper' : 'border-rule hover:border-ink',
                   )}
                 >

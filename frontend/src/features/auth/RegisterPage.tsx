@@ -12,7 +12,7 @@ export default function RegisterPage() {
       title="Create an account"
       intro="Your name appears as the byline on everything you publish."
       submitLabel="Create account"
-      pendingLabel="Creating account"
+      pendingLabel="Creating account…"
       schema={registerSchema}
       onSubmit={(values) => register(values.email, values.password, values.displayName)}
       fields={[

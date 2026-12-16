@@ -78,6 +78,7 @@ export function Masthead({ onOpenPalette }: { onOpenPalette: () => void }) {
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
           <Link
             to="/"
+            translate="no"
 
             className={cn(
               'font-serif leading-none font-bold tracking-tight',

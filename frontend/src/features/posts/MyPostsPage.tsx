@@ -60,8 +60,8 @@ export default function MyPostsPage() {
         </EmptyState>
       ) : (
         <>
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[36rem] text-sm">
+          <div>
+            <table className="w-full text-sm">
               <caption className="sr-only">Your posts, newest first</caption>
               <thead>
                 <tr className="border-rule-strong text-muted border-b text-left">
@@ -71,7 +71,7 @@ export default function MyPostsPage() {
                   <th scope="col" className="py-2 pr-4 font-medium">
                     Status
                   </th>
-                  <th scope="col" className="py-2 pr-4 font-medium">
+                  <th scope="col" className="hidden py-2 pr-4 font-medium sm:table-cell">
                     Updated
                   </th>
                   <th scope="col" className="py-2 text-right font-medium">
@@ -95,24 +95,25 @@ export default function MyPostsPage() {
                         {post.status === 'draft' ? 'Draft' : 'Published'}
                       </span>
                     </td>
-                    <td className="text-muted py-3 pr-4 font-mono text-xs tabular-nums">
+                    <td className="text-muted hidden py-3 pr-4 font-mono text-xs tabular-nums sm:table-cell">
                       <time dateTime={post.updatedAt}>{formatShortDate(post.updatedAt)}</time>
                     </td>
-                    <td className="py-3 text-right whitespace-nowrap">
-                      <Link
-                        to={`/posts/${post.id}/edit`}
-                        className={buttonClasses('ghost', 'sm', 'px-2 text-sm')}
-                      >
-                        Edit<span className="sr-only"> {post.title}</span>
-                      </Link>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="ml-3 px-2 text-sm"
-                        onClick={() => setPendingDelete(post)}
-                      >
-                        Delete<span className="sr-only"> {post.title}</span>
-                      </Button>
+                    <td className="py-3 text-right">
+                      <div className="flex flex-col items-end gap-1 sm:flex-row sm:justify-end sm:gap-3">
+                        <Link
+                          to={`/posts/${post.id}/edit`}
+                          className={buttonClasses('ghost', 'md', 'px-2 text-sm')}
+                        >
+                          Edit<span className="sr-only"> {post.title}</span>
+                        </Link>
+                        <Button
+                          variant="ghost"
+                          className="px-2 text-sm"
+                          onClick={() => setPendingDelete(post)}
+                        >
+                          Delete<span className="sr-only"> {post.title}</span>
+                        </Button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -135,7 +136,7 @@ export default function MyPostsPage() {
         title="Delete this post?"
         description={
           pendingDelete
-            ? `"${pendingDelete.title}" will be removed. You can undo this for a few seconds.`
+            ? `“${pendingDelete.title}” will be removed. You can undo this for a few seconds.`
             : ''
         }
         confirmLabel="Delete post"

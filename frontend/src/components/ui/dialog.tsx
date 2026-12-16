@@ -5,7 +5,7 @@ import { Button } from './button'
 
 const overlayClasses = 'fixed inset-0 z-40 bg-ink/40 backdrop-blur-[1px]'
 const contentClasses =
-  'fixed top-1/2 left-1/2 z-50 w-[min(92vw,32rem)] -translate-x-1/2 -translate-y-1/2 border border-rule-strong bg-paper p-6 focus:outline-none'
+  'fixed top-1/2 left-1/2 z-50 w-[min(92vw,32rem)] -translate-x-1/2 -translate-y-1/2 border border-rule-strong bg-paper p-6 overscroll-contain focus:outline-none'
 
 interface DialogProps {
   open: boolean
