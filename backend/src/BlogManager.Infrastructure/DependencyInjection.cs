@@ -1,6 +1,8 @@
+using BlogManager.Application.Assist;
 using BlogManager.Application.Auth;
 using BlogManager.Application.Common;
 using BlogManager.Application.Posts;
+using BlogManager.Infrastructure.Assist;
 using BlogManager.Infrastructure.Auth;
 using BlogManager.Infrastructure.Persistence;
 using BlogManager.Infrastructure.Persistence.Repositories;
@@ -34,6 +36,31 @@ public static class DependencyInjection
         services.AddSingleton<IPasswordHasher, IdentityPasswordHasher>();
         services.AddSingleton<ITokenService, JwtTokenService>();
 
+        services.AddContentAssistant(configuration);
+
         return services;
+    }
+
+    private static void AddContentAssistant(this IServiceCollection services, IConfiguration configuration)
+    {
+        var section = configuration.GetSection(AiOptions.SectionName);
+        services.Configure<AiOptions>(section);
+        services.AddSingleton<HeuristicContentAssistant>();
+
+        var ai = section.Get<AiOptions>() ?? new AiOptions();
+        if (!ai.UsesAnthropic)
+        {
+            services.AddSingleton<IContentAssistant>(sp => sp.GetRequiredService<HeuristicContentAssistant>());
+            return;
+        }
+
+        services.AddHttpClient<IContentAssistant, LlmContentAssistant>(client => client.BaseAddress = ai.BaseAddress)
+            .AddStandardResilienceHandler(resilience =>
+            {
+                resilience.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(ai.TimeoutSeconds);
+                resilience.AttemptTimeout.Timeout = TimeSpan.FromSeconds(ai.TimeoutSeconds);
+                resilience.Retry.MaxRetryAttempts = 1;
+                resilience.CircuitBreaker.SamplingDuration = TimeSpan.FromSeconds(ai.TimeoutSeconds * 3);
+            });
     }
 }
