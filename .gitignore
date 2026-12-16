@@ -1,0 +1,42 @@
+# Private working files (never commit)
+PLAN.md
+NOTES_FOR_ME.md
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pfx
+*.pem
+
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+coverage/
+*.coverage
+*.coveragexml
+coverage.cobertura.xml
+
+# Node / frontend
+node_modules/
+dist/
+*.local
+.vite/
+.eslintcache
+
+# Playwright
+e2e/test-results/
+e2e/playwright-report/
+e2e/blob-report/
+e2e/.auth/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
