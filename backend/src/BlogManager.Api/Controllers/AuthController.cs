@@ -10,7 +10,6 @@ namespace BlogManager.Api.Controllers;
 
 [ApiController]
 [Route("api/v1/auth")]
-[Produces("application/json")]
 [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
 public sealed class AuthController(IAuthService auth, IOptions<RefreshTokenCookieOptions> cookieOptions) : ControllerBase
 {

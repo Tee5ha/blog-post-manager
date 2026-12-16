@@ -5,7 +5,6 @@ namespace BlogManager.Api.Controllers;
 
 [ApiController]
 [Route("api/v1/tags")]
-[Produces("application/json")]
 public sealed class TagsController(IPostService posts) : ControllerBase
 {
     [HttpGet]

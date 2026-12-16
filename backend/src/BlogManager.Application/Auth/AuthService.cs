@@ -88,12 +88,15 @@ internal sealed partial class AuthService(
             throw new UnauthorizedException(SessionExpiredMessage);
         }
 
-        if (!stored.IsActive(now) || stored.User is null)
+        if (!stored.IsActive(now))
         {
             throw new UnauthorizedException(SessionExpiredMessage);
         }
 
-        return await IssueSessionAsync(stored.User, stored.FamilyId, stored, cancellationToken);
+        var user = await users.FindByIdAsync(stored.UserId, cancellationToken)
+            ?? throw new UnauthorizedException(SessionExpiredMessage);
+
+        return await IssueSessionAsync(user, stored.FamilyId, stored, cancellationToken);
     }
 
     public async Task LogoutAsync(string? refreshToken, CancellationToken cancellationToken)

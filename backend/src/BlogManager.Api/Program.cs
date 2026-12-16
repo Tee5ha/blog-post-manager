@@ -1,3 +1,4 @@
+using System.Globalization;
 using BlogManager.Api.Http;
 using BlogManager.Api.Startup;
 using BlogManager.Application;
@@ -8,7 +9,7 @@ using Serilog;
 using Serilog.Events;
 using Serilog.Formatting.Compact;
 
-Log.Logger = new LoggerConfiguration().WriteTo.Console().CreateBootstrapLogger();
+Log.Logger = new LoggerConfiguration().WriteTo.Console(formatProvider: CultureInfo.InvariantCulture).CreateLogger();
 
 try
 {
@@ -28,9 +29,11 @@ try
         }
         else
         {
-            logger.WriteTo.Console(outputTemplate: "[{Timestamp:HH:mm:ss} {Level:u3}] {Message:lj} {CorrelationId}{NewLine}{Exception}");
+            logger.WriteTo.Console(
+                outputTemplate: "[{Timestamp:HH:mm:ss} {Level:u3}] {Message:lj} {CorrelationId}{NewLine}{Exception}",
+                formatProvider: CultureInfo.InvariantCulture);
         }
-    });
+    }, preserveStaticLogger: true);
 
     builder.Services
         .AddApplication()

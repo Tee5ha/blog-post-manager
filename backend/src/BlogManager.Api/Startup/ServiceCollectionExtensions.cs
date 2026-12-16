@@ -9,6 +9,7 @@ using BlogManager.Infrastructure.Auth;
 using BlogManager.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc.Formatters;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
@@ -21,7 +22,8 @@ internal static class ServiceCollectionExtensions
 
     public static IServiceCollection AddApi(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddControllers().AddJsonOptions(options => ConfigureJson(options.JsonSerializerOptions));
+        services.AddControllers(options => options.OutputFormatters.RemoveType<StringOutputFormatter>())
+            .AddJsonOptions(options => ConfigureJson(options.JsonSerializerOptions));
         services.ConfigureHttpJsonOptions(options => ConfigureJson(options.SerializerOptions));
         services.AddApiProblemDetails();
         services.AddHttpContextAccessor();
