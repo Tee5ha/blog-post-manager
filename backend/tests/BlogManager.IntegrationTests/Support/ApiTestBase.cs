@@ -10,9 +10,9 @@ namespace BlogManager.IntegrationTests.Support;
 public abstract class ApiTestBase(PostgresFixture database) : IAsyncLifetime
 {
     public const string AdminEmail = "admin@example.com";
-    public const string AdminPassword = "Atlas#Demo2026";
+    public const string AdminPassword = "Admin#Demo2026";
     public const string WriterEmail = "writer@example.com";
-    public const string WriterPassword = "Ledger#Demo2026";
+    public const string WriterPassword = "Writer#Demo2026";
 
     protected static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {

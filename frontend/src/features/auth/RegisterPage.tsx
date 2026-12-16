@@ -24,7 +24,6 @@ export default function RegisterPage() {
           label: 'Password',
           type: 'password',
           autoComplete: 'new-password',
-          hint: 'Avoid your name, your email and common words.',
           assist: (value) => <PasswordChecklist password={value} />,
         },
       ]}

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { containsPersonalInfo, emailMaxLength, isValidEmail, passwordProblem } from './credentials'
+import { emailMaxLength, isValidEmail, passwordProblem } from './credentials'
 
 const emailField = z
   .string()
@@ -13,7 +13,7 @@ export const loginSchema = z.object({
   password: z.string().min(1, 'Password is required.'),
 })
 
-const registerFields = z.object({
+export const registerSchema = z.object({
   displayName: z
     .string()
     .trim()
@@ -25,15 +25,6 @@ const registerFields = z.object({
     if (problem) ctx.addIssue({ code: 'custom', message: problem })
   }),
 })
-
-export const registerSchema = registerFields.refine(
-  (values) => !containsPersonalInfo(values.password, values.email, values.displayName),
-  {
-    path: ['password'],
-    error: 'Password must not contain your name or the start of your email address.',
-    when: (payload) => payload.issues.every((issue) => issue.path?.[0] !== 'password'),
-  },
-)
 
 export type LoginValues = z.infer<typeof loginSchema>
 export type RegisterValues = z.infer<typeof registerSchema>

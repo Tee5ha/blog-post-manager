@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 
-export const demoWriter = { email: 'writer@example.com', password: 'Ledger#Demo2026' }
+export const demoWriter = { email: 'writer@example.com', password: 'Writer#Demo2026' }
 
 export async function signIn(page: Page, user = demoWriter) {
   await page.goto('/login')

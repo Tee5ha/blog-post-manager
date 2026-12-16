@@ -9,7 +9,7 @@ internal static class SeedUsers
 
     public static readonly IReadOnlyList<(string Email, string DisplayName, string Password, UserRole Role)> All =
     [
-        (AdminEmail, "Amara Mensah", "Atlas#Demo2026", UserRole.Admin),
-        (WriterEmail, "Theo Laurent", "Ledger#Demo2026", UserRole.User),
+        (AdminEmail, "Amara Mensah", "Admin#Demo2026", UserRole.Admin),
+        (WriterEmail, "Theo Laurent", "Writer#Demo2026", UserRole.User),
     ];
 }
