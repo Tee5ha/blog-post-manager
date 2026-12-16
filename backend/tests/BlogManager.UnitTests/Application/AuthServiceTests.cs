@@ -10,7 +10,7 @@ namespace BlogManager.UnitTests.Application;
 
 public sealed class AuthServiceTests
 {
-    private const string Password = "correct-horse-battery";
+    private const string Password = "Correct-Horse-7battery";
 
     private readonly IUserRepository _users = Substitute.For<IUserRepository>();
     private readonly IRefreshTokenRepository _refreshTokens = Substitute.For<IRefreshTokenRepository>();

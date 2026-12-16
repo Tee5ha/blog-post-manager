@@ -15,6 +15,8 @@ public sealed class UserTests
     [Theory]
     [InlineData("not-an-email")]
     [InlineData("")]
+    [InlineData("name@localhost")]
+    [InlineData("a b@example.com")]
     public void Invalid_email_is_rejected(string email)
     {
         Should.Throw<DomainException>(() => User.Create(email, "Reader", "hash", UserRole.User, FixedClock.Start)).Field.ShouldBe("email");

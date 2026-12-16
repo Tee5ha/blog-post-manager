@@ -1,7 +1,8 @@
 import { useDocumentTitle } from '@/lib/hooks'
 import { useAuth } from './auth-context'
 import { AuthForm } from './AuthForm'
-import { passwordMinLength, registerSchema } from './schemas'
+import { PasswordChecklist } from './PasswordChecklist'
+import { registerSchema } from './schemas'
 
 export default function RegisterPage() {
   const { register } = useAuth()
@@ -23,7 +24,8 @@ export default function RegisterPage() {
           label: 'Password',
           type: 'password',
           autoComplete: 'new-password',
-          hint: `At least ${passwordMinLength} characters.`,
+          hint: 'Avoid your name, your email and common words.',
+          assist: (value) => <PasswordChecklist password={value} />,
         },
       ]}
       footer={{ text: 'Already have an account?', linkLabel: 'Sign in', to: '/login' }}
