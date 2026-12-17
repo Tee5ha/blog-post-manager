@@ -66,22 +66,22 @@ export function Masthead({ onOpenPalette }: { onOpenPalette: () => void }) {
         </nav>
       </div>
 
-      <div className={cn('border-rule-strong mt-3 border-t-4 border-b', isHome ? 'py-6 sm:py-8' : 'py-3')}>
-        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
+      <div className={cn('border-rule-strong mt-3 border-t-4 border-b', isHome ? 'py-4 sm:py-5' : 'py-3')}>
+        <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
           <Link
             to="/"
             translate="no"
 
             className={cn(
               'font-serif leading-none font-bold tracking-tight',
-              isHome ? 'text-7xl sm:text-8xl lg:text-9xl' : 'text-4xl',
+              isHome ? 'text-5xl sm:text-6xl' : 'text-4xl',
             )}
             style={{ fontVariationSettings: "'opsz' 72" }}
           >
             Editique
           </Link>
           {isHome ? (
-            <p className="text-muted max-w-xs pb-2 font-serif text-lg leading-snug italic">
+            <p className="text-muted font-serif text-lg leading-snug italic">
               Notes on markets, money and the systems underneath them.
             </p>
           ) : null}

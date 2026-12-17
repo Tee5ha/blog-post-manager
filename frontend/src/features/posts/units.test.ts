@@ -1,4 +1,4 @@
-import { gridSpans } from './layout'
+import { featuredCount, splitFrontPage } from './layout'
 import { ApiError } from '@/lib/api/errors'
 import { emptyPost, normalizeTag } from './editor/schema'
 import { postFormReducer, validatePost } from './editor/usePostForm'
@@ -61,12 +61,15 @@ describe('ApiError', () => {
   })
 })
 
-describe('front page grid', () => {
-  it('never leaves a story alone on the last row', () => {
-    for (let count = 2; count <= 12; count++) {
-      const spans = gridSpans(count)
-      expect(spans).toHaveLength(count)
-      expect(spans.reduce((total, span) => total + span, 0) % 6).toBe(0)
-    }
+describe('front page layout', () => {
+  it('features the first stories with covers and sets the rest as columns', () => {
+    const stories = Array.from({ length: 9 }, (_, index) => index)
+    const { featured, columns } = splitFrontPage(stories)
+    expect(featured).toEqual(stories.slice(0, featuredCount))
+    expect(columns).toEqual(stories.slice(featuredCount))
+  })
+
+  it('handles fewer stories than the featured slots', () => {
+    expect(splitFrontPage([1])).toEqual({ featured: [1], columns: [] })
   })
 })
