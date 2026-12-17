@@ -25,6 +25,8 @@ public sealed class PostListQuery
     public string Sort { get; init; } = PostSortNames.Newest;
 
     public string? Author { get; init; }
+
+    public Guid? AuthorId { get; init; }
 }
 
 public static class PostSortNames
@@ -81,4 +83,5 @@ public sealed record PostListCriteria(
     string? Search,
     string? Tag,
     PostSort Sort,
-    Guid? AuthorId);
+    Guid? AuthorId,
+    bool IncludeDrafts);

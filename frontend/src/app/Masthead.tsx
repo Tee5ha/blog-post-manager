@@ -44,6 +44,9 @@ export function Masthead({ onOpenPalette }: { onOpenPalette: () => void }) {
               <NavLink to="/me/library" className={navLinkClasses}>
                 Library
               </NavLink>
+              <NavLink to="/me/profile" className={navLinkClasses}>
+                Profile
+              </NavLink>
               <button
                 type="button"
                 onClick={() => void logout()}
@@ -100,7 +103,10 @@ export function Masthead({ onOpenPalette }: { onOpenPalette: () => void }) {
       </div>
       {user && isHome ? (
         <p className="text-muted mt-2 text-right text-sm">
-          Signed in as <span className="text-ink">{user.displayName}</span>
+          Signed in as{' '}
+          <Link to={`/writers/${user.id}`} className="text-ink hover:text-accent">
+            {user.displayName}
+          </Link>
         </p>
       ) : null}
     </header>

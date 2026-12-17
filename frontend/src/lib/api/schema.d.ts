@@ -359,6 +359,7 @@ export interface paths {
                     Tag?: string;
                     Sort?: string;
                     Author?: string;
+                    AuthorId?: string;
                 };
                 header?: never;
                 path?: never;
@@ -725,6 +726,113 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/writers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WriterProfileDto"];
+                        "text/json": components["schemas"]["WriterProfileDto"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateProfileRequest"];
+                    "text/json": components["schemas"]["UpdateProfileRequest"];
+                    "application/*+json": components["schemas"]["UpdateProfileRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UserDto"];
+                        "text/json": components["schemas"]["UserDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1273,11 +1381,16 @@ export interface components {
             /** Format: int32 */
             postCount: number;
         };
+        UpdateProfileRequest: {
+            displayName: null | string;
+            bio: null | string;
+        };
         UserDto: {
             /** Format: uuid */
             id: string;
             email: string;
             displayName: string;
+            bio: null | string;
             role: components["schemas"]["UserRole"];
         };
         /** @enum {unknown} */
@@ -1292,6 +1405,16 @@ export interface components {
             errors?: {
                 [key: string]: string[];
             };
+        };
+        WriterProfileDto: {
+            /** Format: uuid */
+            id: string;
+            displayName: string;
+            bio: null | string;
+            /** Format: date-time */
+            memberSince: string;
+            /** Format: int32 */
+            publishedPostCount: number;
         };
     };
     responses: never;

@@ -1,4 +1,4 @@
-import { NotebookPen } from 'lucide-react'
+import { Check, NotebookPen } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { Button } from '@/components/ui/button'
@@ -16,6 +16,7 @@ export function NotePanel({ postId, note }: { postId: string; note: Note | null 
   const save = useSaveNote(postId)
   const remove = useDeleteNote(postId)
   const timer = useRef<number | undefined>(undefined)
+  const lastSent = useRef<string | null>(note?.body ?? null)
   const savedBody = note?.body ?? ''
   const dirty = draft.trim() !== savedBody
 
@@ -24,8 +25,13 @@ export function NotePanel({ postId, note }: { postId: string; note: Note | null 
   const commit = (value: string) => {
     window.clearTimeout(timer.current)
     const body = value.trim()
-    if (body.length === 0 || body === savedBody || body.length > noteMaxLength) return
-    save.mutate(body)
+    if (body.length === 0 || body === lastSent.current || body.length > noteMaxLength) return
+    lastSent.current = body
+    save.mutate(body, {
+      onError: () => {
+        lastSent.current = null
+      },
+    })
   }
 
   const status = save.isPending
@@ -85,13 +91,20 @@ export function NotePanel({ postId, note }: { postId: string; note: Note | null 
         </span>
       </div>
       <div className="flex gap-2">
-        <Button
-          size="sm"
-          disabled={!dirty || draft.trim().length === 0 || save.isPending}
-          onClick={() => commit(draft)}
-        >
-          Save note
-        </Button>
+        {note && !dirty && !save.isPending ? (
+          <span className="text-ink inline-flex h-8 items-center gap-1.5 text-sm font-medium">
+            <Check aria-hidden="true" className="text-accent size-4" />
+            Note saved
+          </span>
+        ) : (
+          <Button
+            size="sm"
+            disabled={draft.trim().length === 0 || save.isPending}
+            onClick={() => commit(draft)}
+          >
+            {save.isPending ? 'Saving…' : 'Save note'}
+          </Button>
+        )}
         {note ? (
           <Button
             variant="ghost"
@@ -99,7 +112,12 @@ export function NotePanel({ postId, note }: { postId: string; note: Note | null 
             disabled={remove.isPending}
             onClick={() => {
               window.clearTimeout(timer.current)
-              remove.mutate(undefined, { onSuccess: () => setDraft('') })
+              remove.mutate(undefined, {
+                onSuccess: () => {
+                  lastSent.current = null
+                  setDraft('')
+                },
+              })
             }}
           >
             Delete note

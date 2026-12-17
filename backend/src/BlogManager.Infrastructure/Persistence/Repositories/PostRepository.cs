@@ -23,9 +23,15 @@ internal sealed class PostRepository(AppDbContext db) : IPostRepository
     {
         var query = db.Posts.AsNoTracking();
 
-        query = criteria.AuthorId is { } authorId
-            ? query.Where(p => p.AuthorId == authorId)
-            : query.Where(p => p.Status == PostStatus.Published);
+        if (criteria.AuthorId is { } authorId)
+        {
+            query = query.Where(p => p.AuthorId == authorId);
+        }
+
+        if (!criteria.IncludeDrafts)
+        {
+            query = query.Where(p => p.Status == PostStatus.Published);
+        }
 
         if (criteria.Search is { } search)
         {
@@ -57,6 +63,9 @@ internal sealed class PostRepository(AppDbContext db) : IPostRepository
 
         return new PagedResult<PostSummaryDto>(items, totalCount);
     }
+
+    public Task<int> CountPublishedByAuthorAsync(Guid authorId, CancellationToken cancellationToken) =>
+        db.Posts.CountAsync(p => p.AuthorId == authorId && p.Status == PostStatus.Published, cancellationToken);
 
     public async Task<IReadOnlyList<string>> GetSlugsStartingWithAsync(string baseSlug, CancellationToken cancellationToken) =>
         await db.Posts.IgnoreQueryFilters()

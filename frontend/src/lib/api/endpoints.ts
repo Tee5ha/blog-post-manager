@@ -13,6 +13,7 @@ import type {
   TagCount,
   User,
   Versioned,
+  WriterProfile,
 } from './types'
 
 function versioned(response: { data: Post; etag: string | null }): Versioned<Post> {
@@ -29,6 +30,7 @@ export const postsApi = {
       tag: params.tag,
       sort: params.sort,
       author: params.author,
+      authorId: params.authorId,
     })
     return (await request<PagedPosts>(`/v1/posts${query}`, { signal })).data
   },
@@ -117,5 +119,14 @@ export const readingApi = {
   },
   async notes(page: number, signal?: AbortSignal): Promise<PagedNotes> {
     return (await request<PagedNotes>(`/v1/me/notes${toQueryString({ page })}`, { signal })).data
+  },
+}
+
+export const profilesApi = {
+  async writer(id: string, signal?: AbortSignal): Promise<WriterProfile> {
+    return (await request<WriterProfile>(`/v1/writers/${id}`, { signal })).data
+  },
+  async updateMine(displayName: string, bio: string | null): Promise<User> {
+    return (await request<User>('/v1/me/profile', { method: 'PUT', body: { displayName, bio } })).data
   },
 }

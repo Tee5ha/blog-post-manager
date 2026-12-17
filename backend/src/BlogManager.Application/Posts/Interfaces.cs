@@ -34,6 +34,8 @@ public interface IPostRepository
 
     Task<PagedResult<PostSummaryDto>> ListAsync(PostListCriteria criteria, CancellationToken cancellationToken);
 
+    Task<int> CountPublishedByAuthorAsync(Guid authorId, CancellationToken cancellationToken);
+
     Task<IReadOnlyList<string>> GetSlugsStartingWithAsync(string baseSlug, CancellationToken cancellationToken);
 
     void Add(Post post);

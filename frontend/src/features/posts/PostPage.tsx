@@ -14,6 +14,7 @@ import { BookmarkButton } from '../reading/BookmarkButton'
 import { NotePanel, NoteSignInPrompt } from '../reading/NotePanel'
 import { useReadingState } from '../reading/queries'
 import { NotFoundPage } from '@/app/NotFoundPage'
+import { AuthorLink } from './components/AuthorLink'
 import { Cover } from './components/Cover'
 import { Markdown } from './components/Markdown'
 import { ReadingProgress } from './components/ReadingProgress'
@@ -81,7 +82,7 @@ function Article({ post }: { post: Post }) {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <p className="text-muted flex flex-wrap items-baseline gap-x-5 gap-y-1 text-sm">
             <span>
-              By <span className="text-ink font-medium">{post.author.displayName}</span>
+              By <AuthorLink author={post.author} className="font-medium" />
             </span>
             <time dateTime={date} className="font-mono text-xs">
               {formatDate(date)}

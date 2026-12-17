@@ -10,6 +10,7 @@ import type { Bookmark, NotedPost, PostSummary } from '@/lib/api/types'
 import { cn } from '@/lib/cn'
 import { formatShortDate } from '@/lib/format'
 import { useDocumentTitle } from '@/lib/hooks'
+import { AuthorLink } from '../posts/components/AuthorLink'
 import { Pagination } from '../posts/components/Pagination'
 import { useBookmarks, useNotes, useToggleBookmark } from './queries'
 
@@ -215,7 +216,7 @@ function PostHeading({ post, children }: { post: PostSummary; children: ReactNod
         </Link>
       </h2>
       <p className="text-muted flex flex-wrap gap-x-4 gap-y-1 text-xs">
-        <span className="text-ink">{post.author.displayName}</span>
+        <AuthorLink author={post.author} />
         <span className="font-mono">{post.readingTimeMinutes} min</span>
         {children}
       </p>

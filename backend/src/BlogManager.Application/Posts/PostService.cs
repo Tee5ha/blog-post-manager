@@ -18,11 +18,10 @@ internal sealed class PostService(
     {
         await queryValidator.ValidateAndThrowAsync(query, cancellationToken);
 
-        Guid? authorId = null;
-        if (query.Author == "me")
-        {
-            authorId = currentUser.UserId ?? throw new UnauthorizedException("Sign in to see your own posts.");
-        }
+        var mine = query.Author == "me";
+        var authorId = mine
+            ? currentUser.UserId ?? throw new UnauthorizedException("Sign in to see your own posts.")
+            : query.AuthorId;
 
         var criteria = new PostListCriteria(
             query.Page,
@@ -30,7 +29,8 @@ internal sealed class PostService(
             string.IsNullOrWhiteSpace(query.Search) ? null : query.Search.Trim(),
             query.Tag is null ? null : Tag.Normalize(query.Tag),
             ParseSort(query.Sort),
-            authorId);
+            authorId,
+            IncludeDrafts: mine);
 
         var result = await posts.ListAsync(criteria, cancellationToken);
         return PagedResponse.Create(result.Items, query.Page, query.PageSize, result.TotalCount);

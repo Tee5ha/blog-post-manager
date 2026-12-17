@@ -30,9 +30,9 @@ public interface IReadingRepository
 
     Task<PagedResult<NotedPostDto>> ListNotesAsync(Guid userId, int page, int pageSize, CancellationToken cancellationToken);
 
-    void Add(Bookmark bookmark);
+    Task AddBookmarkAsync(Bookmark bookmark, CancellationToken cancellationToken);
 
-    void Add(PostNote note);
+    Task<PostNote> UpsertNoteAsync(PostNote note, CancellationToken cancellationToken);
 
     void Remove(Bookmark bookmark);
 

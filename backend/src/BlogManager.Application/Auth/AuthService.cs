@@ -123,7 +123,7 @@ internal sealed partial class AuthService(
         return ToDto(user);
     }
 
-    private static UserDto ToDto(User user) => new(user.Id, user.Email, user.DisplayName, user.Role);
+    internal static UserDto ToDto(User user) => new(user.Id, user.Email, user.DisplayName, user.Bio, user.Role);
 
     private async Task<AuthSession> IssueSessionAsync(User user, Guid familyId, RefreshToken? replacing, CancellationToken cancellationToken)
     {

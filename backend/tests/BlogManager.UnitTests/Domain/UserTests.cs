@@ -68,4 +68,17 @@ public sealed class UserTests
         user.FailedLoginCount.ShouldBe(0);
         user.LockoutEndsAt.ShouldBeNull();
     }
+
+    [Fact]
+    public void Profile_update_trims_and_bounds_name_and_bio()
+    {
+        var user = TestData.User();
+
+        user.UpdateProfile("  Priya Shah ", "  Reads everything.  ");
+        user.DisplayName.ShouldBe("Priya Shah");
+        user.Bio.ShouldBe("Reads everything.");
+
+        Should.Throw<DomainException>(() => user.UpdateProfile("P", null)).Field.ShouldBe("displayName");
+        Should.Throw<DomainException>(() => user.UpdateProfile("Priya", new string('x', User.BioMaxLength + 1))).Field.ShouldBe("bio");
+    }
 }

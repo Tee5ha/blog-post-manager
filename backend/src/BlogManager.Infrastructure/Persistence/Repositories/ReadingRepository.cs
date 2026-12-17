@@ -3,6 +3,7 @@ using BlogManager.Application.Posts;
 using BlogManager.Application.Reading;
 using BlogManager.Domain.Reading;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace BlogManager.Infrastructure.Persistence.Repositories;
 
@@ -72,13 +73,46 @@ internal sealed class ReadingRepository(AppDbContext db) : IReadingRepository
         return new PagedResult<NotedPostDto>(items, totalCount);
     }
 
-    public void Add(Bookmark bookmark) => db.Bookmarks.Add(bookmark);
+    public Task AddBookmarkAsync(Bookmark bookmark, CancellationToken cancellationToken) =>
+        TranslateErrorsAsync(() => db.Database.ExecuteSqlInterpolatedAsync(
+            $"""
+            INSERT INTO bookmarks (user_id, post_id, created_at)
+            VALUES ({bookmark.UserId}, {bookmark.PostId}, {bookmark.CreatedAt})
+            ON CONFLICT (user_id, post_id) DO NOTHING
+            """,
+            cancellationToken));
 
-    public void Add(PostNote note) => db.PostNotes.Add(note);
+    public async Task<PostNote> UpsertNoteAsync(PostNote note, CancellationToken cancellationToken)
+    {
+        var stored = await TranslateErrorsAsync(() => db.PostNotes
+            .FromSqlInterpolated(
+                $"""
+                INSERT INTO post_notes (id, user_id, post_id, body, created_at, updated_at)
+                VALUES ({note.Id}, {note.UserId}, {note.PostId}, {note.Body}, {note.CreatedAt}, {note.UpdatedAt})
+                ON CONFLICT (user_id, post_id)
+                DO UPDATE SET body = EXCLUDED.body, updated_at = EXCLUDED.updated_at
+                RETURNING *
+                """)
+            .AsNoTracking()
+            .ToListAsync(cancellationToken));
+        return stored[0];
+    }
 
     public void Remove(Bookmark bookmark) => db.Bookmarks.Remove(bookmark);
 
     public void Remove(PostNote note) => db.PostNotes.Remove(note);
+
+    private static async Task<T> TranslateErrorsAsync<T>(Func<Task<T>> action)
+    {
+        try
+        {
+            return await action();
+        }
+        catch (PostgresException ex) when (DatabaseErrors.Translate(ex) is { } translated)
+        {
+            throw translated;
+        }
+    }
 
     private async Task<Dictionary<Guid, PostSummaryDto>> SummariesAsync(IEnumerable<Guid> postIds, CancellationToken cancellationToken)
     {

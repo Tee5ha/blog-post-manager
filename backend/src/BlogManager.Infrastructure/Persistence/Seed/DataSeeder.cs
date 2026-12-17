@@ -27,9 +27,10 @@ public sealed partial class DataSeeder(
         var emails = SeedUsers.All.Select(u => u.Email).ToList();
         var users = await db.Users.Where(u => emails.Contains(u.Email)).ToDictionaryAsync(u => u.Email, cancellationToken);
 
-        foreach (var (email, displayName, password, role) in SeedUsers.All.Where(u => !users.ContainsKey(u.Email)))
+        foreach (var (email, displayName, password, role, bio) in SeedUsers.All.Where(u => !users.ContainsKey(u.Email)))
         {
             var user = User.Create(email, displayName, passwordHasher.Hash(password), role, now.AddDays(-60));
+            user.UpdateProfile(displayName, bio);
             db.Users.Add(user);
             users[email] = user;
         }

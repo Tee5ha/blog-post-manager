@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw'
 import type { Note, Post } from '@/lib/api/types'
-import { authFor, toSummary } from './fixtures'
+import { authFor, toSummary, writer } from './fixtures'
 
 export const api = (path: string) => `http://localhost/api/v1${path}`
 
@@ -11,7 +11,9 @@ export const db = {
   versions: new Map<string, number>(),
   bookmarks: new Map<string, string>(),
   notes: new Map<string, Note>(),
+  profile: { displayName: writer.displayName, bio: writer.bio },
   reset() {
+    this.profile = { displayName: writer.displayName, bio: writer.bio }
     this.bookmarks.clear()
     this.notes.clear()
     this.posts = []
@@ -101,8 +103,36 @@ const readingHandlers = [
   ),
 ]
 
+const profileHandlers = [
+  http.get(api('/writers/:id'), ({ params }) => {
+    const author = db.posts.find((post) => post.author.id === params.id)?.author
+    if (!author && params.id !== writer.id) return problem(404, 'Not Found')
+    const name = author?.displayName ?? writer.displayName
+    return HttpResponse.json({
+      id: String(params.id),
+      displayName: params.id === writer.id ? db.profile.displayName : name,
+      bio: params.id === writer.id ? db.profile.bio : null,
+      memberSince: '2026-10-01T09:00:00Z',
+      publishedPostCount: db
+        .visible()
+        .filter((post) => post.author.id === params.id && post.status === 'published').length,
+    })
+  }),
+  http.put(api('/me/profile'), async ({ request }) => {
+    const body = (await request.json()) as { displayName: string; bio: string | null }
+    if (body.displayName.trim().length < 2) {
+      return problem(400, 'Validation failed', {
+        errors: { displayName: ['Display name must be between 2 and 60 characters.'] },
+      })
+    }
+    db.profile = { displayName: body.displayName, bio: body.bio }
+    return HttpResponse.json({ ...writer, ...db.profile })
+  }),
+]
+
 export const handlers = [
   ...readingHandlers,
+  ...profileHandlers,
   http.post(api('/auth/refresh'), () =>
     db.signedIn ? HttpResponse.json(authFor()) : problem(401, 'Unauthorized', { detail: 'Sign in again.' }),
   ),
@@ -119,6 +149,9 @@ export const handlers = [
     const items = db
       .visible()
       .filter((post) => (url.searchParams.get('author') === 'me' ? true : post.status === 'published'))
+      .filter(
+        (post) => !url.searchParams.get('authorId') || post.author.id === url.searchParams.get('authorId'),
+      )
       .filter((post) => !search || post.title.toLowerCase().includes(search))
       .filter((post) => !tag || post.tags.includes(tag))
     const slice = items.slice((page - 1) * pageSize, page * pageSize)
