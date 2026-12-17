@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import type { PostSummary } from '@/lib/api/types'
 import { cn, revealStyle } from '@/lib/cn'
 import { coverSeed } from '../guilloche'
+import { AuthorLink } from './AuthorLink'
 import { Cover } from './Cover'
 import { PostMeta } from './PostMeta'
 
@@ -78,7 +79,7 @@ export function IndexRow({ post, index }: StoryProps) {
         </h3>
         <p className="text-muted line-clamp-2 text-sm leading-relaxed">{post.excerpt}</p>
         <p className="text-muted flex flex-wrap gap-x-4 text-xs">
-          <span className="text-ink">{post.author.displayName}</span>
+          <AuthorLink author={post.author} />
           <span className="font-mono">{post.readingTimeMinutes} min</span>
           {post.tags.map((tag) => (
             <span key={tag} className="font-mono">

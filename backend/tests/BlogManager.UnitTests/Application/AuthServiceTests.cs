@@ -227,7 +227,7 @@ public sealed class AuthServiceTests
 
         var dto = await _service.GetCurrentUserAsync(Ct);
 
-        dto.ShouldBe(new UserDto(user.Id, user.Email, user.DisplayName, UserRole.Admin));
+        dto.ShouldBe(new UserDto(user.Id, user.Email, user.DisplayName, null, UserRole.Admin));
     }
 
     private RefreshToken ArrangeStoredToken(User user, Guid familyId, string raw)

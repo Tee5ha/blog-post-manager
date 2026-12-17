@@ -4,6 +4,7 @@ export const writer: User = {
   id: '0193f000-0000-7000-8000-000000000001',
   email: 'writer@example.com',
   displayName: 'Theo Laurent',
+  bio: 'Engineer on ledgers and payment APIs.',
   role: 'user',
 }
 

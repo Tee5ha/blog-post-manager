@@ -31,13 +31,7 @@ internal sealed class ReadingService(
         var userId = RequireUser();
         await EnsureVisibleAsync(postId, cancellationToken);
 
-        if (await reading.FindBookmarkAsync(userId, postId, cancellationToken) is not null)
-        {
-            return;
-        }
-
-        reading.Add(Bookmark.Create(userId, postId, clock.UtcNow));
-        await unitOfWork.SaveChangesAsync(cancellationToken);
+        await reading.AddBookmarkAsync(Bookmark.Create(userId, postId, clock.UtcNow), cancellationToken);
     }
 
     public async Task RemoveBookmarkAsync(Guid postId, CancellationToken cancellationToken)
@@ -65,19 +59,8 @@ internal sealed class ReadingService(
         await noteValidator.ValidateAndThrowAsync(request, cancellationToken);
         await EnsureVisibleAsync(postId, cancellationToken);
 
-        var note = await reading.FindNoteAsync(userId, postId, cancellationToken);
-        if (note is null)
-        {
-            note = PostNote.Create(userId, postId, request.Body!, clock.UtcNow);
-            reading.Add(note);
-        }
-        else
-        {
-            note.Edit(request.Body!, clock.UtcNow);
-        }
-
-        await unitOfWork.SaveChangesAsync(cancellationToken);
-        return ToDto(note);
+        var saved = await reading.UpsertNoteAsync(PostNote.Create(userId, postId, request.Body!, clock.UtcNow), cancellationToken);
+        return ToDto(saved);
     }
 
     public async Task DeleteNoteAsync(Guid postId, CancellationToken cancellationToken)

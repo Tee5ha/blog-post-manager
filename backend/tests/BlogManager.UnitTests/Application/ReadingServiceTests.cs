@@ -54,26 +54,15 @@ public sealed class ReadingServiceTests
     }
 
     [Fact]
-    public async Task Bookmarking_a_published_post_saves_it_once()
+    public async Task Bookmarking_a_published_post_adds_it_idempotently()
     {
         var post = StoredPost();
 
         await _service.AddBookmarkAsync(post.Id, Ct);
 
-        _reading.Received(1).Add(Arg.Is<Bookmark>(b => b.UserId == ReaderId && b.PostId == post.Id && b.CreatedAt == FixedClock.Start));
-        await _unitOfWork.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
-    }
-
-    [Fact]
-    public async Task Bookmarking_twice_is_a_no_op()
-    {
-        var post = StoredPost();
-        _reading.FindBookmarkAsync(ReaderId, post.Id, Arg.Any<CancellationToken>()).Returns(Bookmark.Create(ReaderId, post.Id, FixedClock.Start));
-
-        await _service.AddBookmarkAsync(post.Id, Ct);
-
-        _reading.DidNotReceive().Add(Arg.Any<Bookmark>());
-        await _unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
+        await _reading.Received(1).AddBookmarkAsync(
+            Arg.Is<Bookmark>(b => b.UserId == ReaderId && b.PostId == post.Id && b.CreatedAt == FixedClock.Start),
+            Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -101,24 +90,17 @@ public sealed class ReadingServiceTests
     }
 
     [Fact]
-    public async Task First_save_creates_a_note_and_later_saves_edit_it()
+    public async Task Saving_a_note_upserts_the_trimmed_body()
     {
         var post = StoredPost();
-        PostNote? stored = null;
-        _reading.When(r => r.Add(Arg.Any<PostNote>())).Do(call => stored = call.Arg<PostNote>());
+        _reading.UpsertNoteAsync(Arg.Any<PostNote>(), Arg.Any<CancellationToken>()).Returns(call => call.Arg<PostNote>());
 
-        var created = await _service.SaveNoteAsync(post.Id, new SaveNoteRequest("  First thought  "), Ct);
-        created.Body.ShouldBe("First thought");
+        var saved = await _service.SaveNoteAsync(post.Id, new SaveNoteRequest("  First thought  "), Ct);
 
-        _reading.FindNoteAsync(ReaderId, post.Id, Arg.Any<CancellationToken>()).Returns(stored);
-        _clock.Advance(TimeSpan.FromHours(1));
-
-        var edited = await _service.SaveNoteAsync(post.Id, new SaveNoteRequest("Changed my mind"), Ct);
-
-        edited.Body.ShouldBe("Changed my mind");
-        edited.CreatedAt.ShouldBe(FixedClock.Start);
-        edited.UpdatedAt.ShouldBe(FixedClock.Start.AddHours(1));
-        _reading.Received(1).Add(Arg.Any<PostNote>());
+        saved.Body.ShouldBe("First thought");
+        await _reading.Received(1).UpsertNoteAsync(
+            Arg.Is<PostNote>(n => n.UserId == ReaderId && n.PostId == post.Id && n.UpdatedAt == FixedClock.Start),
+            Arg.Any<CancellationToken>());
     }
 
     [Theory]

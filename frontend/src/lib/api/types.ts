@@ -12,6 +12,7 @@ export type User = Schemas['UserDto']
 export type AuthResponse = Schemas['AuthResponse']
 export type ContentSuggestions = Schemas['ContentSuggestions']
 export type ReadingState = Schemas['ReadingStateDto']
+export type WriterProfile = Schemas['WriterProfileDto']
 export type Note = Schemas['NoteDto']
 export type Bookmark = Schemas['BookmarkDto']
 export type NotedPost = Schemas['NotedPostDto']
@@ -35,6 +36,7 @@ export interface PostListParams {
   tag?: string
   sort?: PostSort
   author?: 'me'
+  authorId?: string
 }
 
 export interface Versioned<T> {

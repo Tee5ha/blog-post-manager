@@ -263,7 +263,7 @@ public sealed class PostServiceTests
             Ct);
 
         await _posts.Received(1).ListAsync(
-            new PostListCriteria(2, 9, "ledger", "payments", PostSort.Title, AuthorId),
+            new PostListCriteria(2, 9, "ledger", "payments", PostSort.Title, AuthorId, IncludeDrafts: true),
             Arg.Any<CancellationToken>());
         response.TotalCount.ShouldBe(19);
         response.TotalPages.ShouldBe(3);
@@ -279,7 +279,7 @@ public sealed class PostServiceTests
         var response = await _service.ListAsync(new PostListQuery { Search = " " }, Ct);
 
         await _posts.Received(1).ListAsync(
-            new PostListCriteria(1, PostListQuery.DefaultPageSize, null, null, PostSort.Newest, null),
+            new PostListCriteria(1, PostListQuery.DefaultPageSize, null, null, PostSort.Newest, null, IncludeDrafts: false),
             Arg.Any<CancellationToken>());
         response.TotalPages.ShouldBe(0);
     }

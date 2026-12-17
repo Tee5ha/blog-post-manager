@@ -2,7 +2,11 @@ using System.Net;
 using System.Net.Http.Json;
 using BlogManager.Application.Common;
 using BlogManager.Application.Reading;
+using BlogManager.Application.Auth;
+using BlogManager.Infrastructure.Persistence;
 using BlogManager.IntegrationTests.Support;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace BlogManager.IntegrationTests;
 
@@ -101,5 +105,43 @@ public sealed class ReadingListTests(PostgresFixture database) : ApiTestBase(dat
     {
         (await Anonymous().GetAsync("/api/v1/me/bookmarks", Ct)).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
         (await Anonymous().PutAsync($"/api/v1/me/bookmarks/{Guid.NewGuid()}", null, Ct)).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task Saving_after_the_account_was_removed_asks_to_sign_in_again()
+    {
+        var author = await NewUserAsync();
+        var (post, _) = await CreatePostAsync(author, PostBody());
+        var reader = await NewUserAsync();
+        var me = await reader.GetFromJsonAsync<UserDto>("/api/v1/auth/me", Json, Ct);
+
+        using (var scope = Factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            await db.Users.Where(u => u.Id == me!.Id).ExecuteDeleteAsync(Ct);
+        }
+
+        var response = await reader.PutAsJsonAsync($"/api/v1/me/notes/{post.Id}", new SaveNoteRequest("Still here?"), Ct);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+        (await ProblemAsync(response)).GetProperty("detail").GetString().ShouldBe("Your account could not be found. Please sign in again.");
+    }
+
+    [Fact]
+    public async Task Simultaneous_saves_of_a_new_note_all_succeed()
+    {
+        var author = await NewUserAsync();
+        var (post, _) = await CreatePostAsync(author, PostBody());
+        var reader = await NewUserAsync();
+
+        var saves = await Task.WhenAll(Enumerable.Range(0, 5).Select(i =>
+            reader.PutAsJsonAsync($"/api/v1/me/notes/{post.Id}", new SaveNoteRequest($"Draft {i}"), Ct)));
+        var bookmarks = await Task.WhenAll(Enumerable.Range(0, 5).Select(_ =>
+            reader.PutAsync($"/api/v1/me/bookmarks/{post.Id}", null, Ct)));
+
+        saves.ShouldAllBe(r => r.StatusCode == HttpStatusCode.OK);
+        bookmarks.ShouldAllBe(r => r.StatusCode == HttpStatusCode.NoContent);
+        var notes = await reader.GetFromJsonAsync<PagedResponse<NotedPostDto>>("/api/v1/me/notes", Json, Ct);
+        notes!.TotalCount.ShouldBe(1);
     }
 }

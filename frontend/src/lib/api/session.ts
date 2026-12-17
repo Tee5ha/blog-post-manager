@@ -25,6 +25,9 @@ export const session = {
     current = next
     for (const listener of listeners) listener(next)
   },
+  updateUser(user: AuthResponse['user']) {
+    if (current) session.set({ ...current, user })
+  },
   subscribe(listener: Listener): () => void {
     listeners.add(listener)
     return () => listeners.delete(listener)

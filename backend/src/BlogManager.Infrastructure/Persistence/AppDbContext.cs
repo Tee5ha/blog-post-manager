@@ -31,9 +31,9 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         {
             throw new PreconditionFailedException();
         }
-        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException pg && DatabaseErrors.Translate(pg) is { } translated)
         {
-            throw new ConflictException("This change conflicts with data saved at the same moment. Please try again.");
+            throw translated;
         }
     }
 

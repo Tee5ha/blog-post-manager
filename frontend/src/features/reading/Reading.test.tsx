@@ -47,6 +47,7 @@ describe('reading list', () => {
 
     await waitFor(() => expect(db.notes.get(post.id)?.body).toBe('Convincing on settlement risk.'))
     expect(await screen.findByText(/^Saved /)).toBeInTheDocument()
+    expect(screen.getByText('Note saved')).toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: 'Delete note' }))
     await waitFor(() => expect(db.notes.has(post.id)).toBe(false))

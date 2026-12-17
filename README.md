@@ -131,6 +131,7 @@ Items marked **Bonus** were optional in the brief.
 
 - **Accounts and ownership:** registration, sign-in, refresh-token rotation with reuse detection, lockout after repeated failures. Only the author or an admin can edit or delete a post.
 - **Library of saved posts and private notes:** signed-in readers can save any post and keep a private note on it, written in a panel beside the article and saved automatically. **Library** lists saved posts and notes. Notes are visible only to the person who wrote them, admins included.
+- **Writer profiles:** every byline links to the writer's page, with their bio and published posts. Signed-in users can change their display name and bio under **Profile**.
 - **Drafts and publishing:** drafts are private to their author. **My posts** lists both drafts and published posts.
 - **Search, tags, sorting and pagination**, all in the database, all reflected in the URL so views can be shared.
 - **Safe concurrent editing:** ETag / `If-Match` with a dialog to reload or overwrite ([ADR 2](docs/adr/0002-optimistic-concurrency-with-etags.md)).
@@ -228,8 +229,8 @@ The brief is a blog manager, so Folio borrows from the financial press: a paper 
 | Suite | Tools | Count | Notes |
 | --- | --- | --- | --- |
 | Backend unit | xUnit v3, NSubstitute, Shouldly | 192 | 92.5% line and 88.7% branch coverage of Domain + Application (coverlet) |
-| Backend integration | xUnit v3, WebApplicationFactory, Testcontainers PostgreSQL | 46 | CRUD, validation and error shapes, auth flows, ownership, ETags, soft delete, search and paging, rate limits, health, bookmarks and notes including privacy |
-| Frontend | Vitest, Testing Library, MSW | 47 | Lists and states, post view, sanitising, editor validation, server error mapping, conflicts, delete and undo, protected routes, saving and notes, the library, email and password rules |
+| Backend integration | xUnit v3, WebApplicationFactory, Testcontainers PostgreSQL | 51 | CRUD, validation and error shapes, auth flows, ownership, ETags, soft delete, search and paging, rate limits, health, bookmarks and notes including privacy and simultaneous saves, writer profiles |
+| Frontend | Vitest, Testing Library, MSW | 49 | Lists and states, post view, sanitising, editor validation, server error mapping, conflicts, delete and undo, protected routes, saving and notes, the library, writer pages and profile settings, email and password rules |
 | End-to-end | Playwright, axe-core | 9 | Register → write → read → edit → delete → undo, save a post and keep a note, sign-in redirects, and axe scans of the home, post, editor and library pages in both themes with zero serious or critical issues |
 
 ```bash
@@ -256,7 +257,7 @@ Interactive reference: http://localhost:8080/scalar/v1. All errors are `applicat
 
 | Method | Path | Auth | Notes |
 | --- | --- | --- | --- |
-| `GET` | `/api/v1/posts` | Optional | `page`, `pageSize` (max 50), `search`, `tag`, `sort` (`newest`, `oldest`, `title`), `author=me` (includes your drafts) |
+| `GET` | `/api/v1/posts` | Optional | `page`, `pageSize` (max 50), `search`, `tag`, `sort` (`newest`, `oldest`, `title`), `author=me` (includes your drafts) or `authorId` (published posts by one writer) |
 | `GET` | `/api/v1/posts/{id}` | Optional | Returns `ETag` |
 | `GET` | `/api/v1/posts/by-slug/{slug}` | Optional | Returns `ETag`. Drafts are visible only to their author or an admin |
 | `POST` | `/api/v1/posts` | Required | `201` with `Location` and `ETag` |
@@ -267,6 +268,8 @@ Interactive reference: http://localhost:8080/scalar/v1. All errors are `applicat
 | `POST` | `/api/v1/auth/register`, `/login` | None | Returns an access token and sets the refresh cookie |
 | `POST` | `/api/v1/auth/refresh`, `/logout` | Refresh cookie | Rotates or revokes the refresh token |
 | `GET` | `/api/v1/auth/me` | Required | The current user |
+| `GET` | `/api/v1/writers/{id}` | None | A writer's name, bio, join date and published post count |
+| `PUT` | `/api/v1/me/profile` | Required | Change your display name and bio |
 | `POST` | `/api/v1/assist/suggestions` | Required | Title, excerpt and tag suggestions, with their source |
 | `GET` | `/api/v1/me/reading/{postId}` | Required | Whether you saved the post, and your note |
 | `GET` | `/api/v1/me/bookmarks`, `/api/v1/me/notes` | Required | Your saved posts and your notes, paged |
