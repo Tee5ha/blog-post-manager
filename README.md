@@ -50,8 +50,6 @@ When the three containers report healthy:
 
 The database is migrated and seeded on first start with 12 posts (two of them drafts) and two accounts:
 
-| Role | Email | Password |
-| --- | --- | --- |
 | Role | Name shown | Email | Password | What it can do |
 | --- | --- | --- | --- | --- |
 | Admin | Amara Mensah | `admin@example.com` | `Admin#Demo2026` | Write posts, and edit or delete anyone's post |
