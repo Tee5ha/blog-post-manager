@@ -55,6 +55,27 @@ export function StoryCard({ post, index, className }: StoryProps) {
   )
 }
 
+export function ColumnStory({ post, index, className }: StoryProps) {
+  return (
+    <article className={cn('reveal group flex gap-4', className)} style={revealStyle(index)}>
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
+        <h3 className="font-serif text-xl leading-snug font-semibold text-balance">
+          <Link to={`/posts/${post.slug}`} className="group-hover:text-accent transition-colors">
+            {post.title}
+          </Link>
+        </h3>
+        <p className="text-muted line-clamp-3 font-serif text-[15px] leading-relaxed text-pretty">
+          {post.excerpt}
+        </p>
+        <PostMeta post={post} className="mt-auto pt-1" />
+      </div>
+      <Link to={`/posts/${post.slug}`} tabIndex={-1} aria-hidden="true" className="w-20 shrink-0 sm:hidden">
+        <Cover seed={coverSeed(post)} className="aspect-square" />
+      </Link>
+    </article>
+  )
+}
+
 export function IndexRow({ post, index }: StoryProps) {
   return (
     <article
