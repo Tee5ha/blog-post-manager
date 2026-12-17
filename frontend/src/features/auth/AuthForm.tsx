@@ -1,3 +1,4 @@
+import type { LucideIcon } from 'lucide-react'
 import { useRef, useState, type ReactNode, type SubmitEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import type { z } from 'zod'
@@ -11,11 +12,14 @@ interface FieldSpec {
   label: string
   type: 'text' | 'email' | 'password'
   autoComplete: string
+  icon: LucideIcon
+  placeholder?: string
   hint?: string
   assist?: (value: string) => ReactNode
 }
 
 interface AuthFormProps<T> {
+  icon: LucideIcon
   title: string
   intro: string
   submitLabel: string
@@ -27,6 +31,7 @@ interface AuthFormProps<T> {
 }
 
 export function AuthForm<T>({
+  icon: HeaderIcon,
   title,
   intro,
   submitLabel,
@@ -80,56 +85,69 @@ export function AuthForm<T>({
   const footerTo = params.has('from') ? `${footer.to}?from=${encodeURIComponent(redirectTo)}` : footer.to
 
   return (
-    <section className="mx-auto w-full max-w-md py-10 sm:py-16">
-      <h1 className="font-serif text-4xl font-semibold tracking-tight">{title}</h1>
-      <p className="text-muted mt-2">{intro}</p>
-      <form
-        ref={formRef}
-        noValidate
-        onSubmit={handleSubmit}
-        className="border-rule-strong mt-8 flex flex-col gap-5 border-t pt-6"
-      >
-        {formError ? (
-          <p role="alert" className="border-danger text-danger border-l-2 py-1 pl-3 text-sm">
-            {formError}
-          </p>
-        ) : null}
-        {fields.map((field) => (
-          <div key={field.name} className="flex flex-col gap-2">
-            <Field label={field.label} error={errors[field.name]} hint={field.hint}>
-              {({ id, describedBy, invalid }) => (
-                <Input
-                  id={id}
-                  name={field.name}
-                  type={field.type}
-                  autoComplete={field.autoComplete}
-                  aria-describedby={describedBy}
-                  aria-invalid={invalid}
-                  spellCheck={false}
-                  onChange={
-                    field.assist
-                      ? (event) => {
-                          const { value } = event.currentTarget
-                          setAssistValues((current) => ({ ...current, [field.name]: value }))
-                        }
-                      : undefined
-                  }
-                />
-              )}
-            </Field>
-            {field.assist?.(assistValues[field.name] ?? '')}
-          </div>
-        ))}
-        <Button type="submit" disabled={pending} className="mt-2">
-          {pending ? pendingLabel : submitLabel}
-        </Button>
-      </form>
-      <p className="text-muted mt-6 text-sm">
-        {footer.text}{' '}
-        <Link to={footerTo} className="text-ink hover:text-accent underline underline-offset-4">
-          {footer.linkLabel}
-        </Link>
-      </p>
+    <section className="mx-auto w-full max-w-md py-10 sm:py-14">
+      <div className="flex flex-col items-center text-center">
+        <span className="bg-ink text-paper flex size-12 items-center justify-center rounded-xl">
+          <HeaderIcon aria-hidden="true" className="size-5" />
+        </span>
+        <h1 className="mt-5 font-serif text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
+        <p className="text-muted mt-2">{intro}</p>
+      </div>
+      <div className="border-rule bg-surface mt-8 rounded-xl border p-6 sm:p-8">
+        <form ref={formRef} noValidate onSubmit={handleSubmit} className="flex flex-col gap-5">
+          {formError ? (
+            <p role="alert" className="border-danger text-danger border-l-2 py-1 pl-3 text-sm">
+              {formError}
+            </p>
+          ) : null}
+          {fields.map(({ icon: FieldIcon, ...field }) => (
+            <div key={field.name} className="flex flex-col gap-2">
+              <Field label={field.label} error={errors[field.name]} hint={field.hint}>
+                {({ id, describedBy, invalid }) => (
+                  <div className="relative">
+                    <FieldIcon
+                      aria-hidden="true"
+                      className="text-muted pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
+                    />
+                    <Input
+                      id={id}
+                      name={field.name}
+                      type={field.type}
+                      autoComplete={field.autoComplete}
+                      placeholder={field.placeholder}
+                      aria-describedby={describedBy}
+                      aria-invalid={invalid}
+                      spellCheck={false}
+                      className="bg-paper h-11 rounded-md pl-9"
+                      onChange={
+                        field.assist
+                          ? (event) => {
+                              const { value } = event.currentTarget
+                              setAssistValues((current) => ({ ...current, [field.name]: value }))
+                            }
+                          : undefined
+                      }
+                    />
+                  </div>
+                )}
+              </Field>
+              {field.assist?.(assistValues[field.name] ?? '')}
+            </div>
+          ))}
+          <Button type="submit" disabled={pending} className="mt-1 h-11 rounded-md">
+            {pending ? pendingLabel : submitLabel}
+          </Button>
+        </form>
+        <p className="text-muted mt-6 text-center text-sm">
+          {footer.text}{' '}
+          <Link
+            to={footerTo}
+            className="text-ink hover:text-accent font-medium underline-offset-4 hover:underline"
+          >
+            {footer.linkLabel}
+          </Link>
+        </p>
+      </div>
     </section>
   )
 }

@@ -1,8 +1,8 @@
-# Folio
+# Editique
 
 [![CI](https://github.com/Tee5ha/blog-post-manager/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/Tee5ha/blog-post-manager/actions/workflows/ci.yml)
 
-Folio is a full-stack blog post manager. An ASP.NET Core 10 REST API on PostgreSQL handles posts, accounts and concurrency. A React 19 + TypeScript app gives it the look of a financial newspaper. You can browse, search and filter posts, read them as long-form articles, and write them in a Markdown editor with validation, autosave and optional AI suggestions. Everything runs with one Docker command.
+Editique is a full-stack blog post manager. An ASP.NET Core 10 REST API on PostgreSQL handles posts, accounts and concurrency. A React 19 + TypeScript app gives it the look of a financial newspaper. You can browse, search and filter posts, read them as long-form articles, and write them in a Markdown editor with validation, autosave and optional AI suggestions. Everything runs with one Docker command.
 
 | Front page | Reading a post |
 | --- | --- |
@@ -204,7 +204,7 @@ docs/adr/                          architecture decision records
 
 ## Visual design
 
-The brief is a blog manager, so Folio borrows from the financial press: a paper you read, not a dashboard.
+The brief is a blog manager, so Editique borrows from the financial press: a paper you read, not a dashboard.
 
 - **Type:** Newsreader, an optical-size serif, for headlines and reading; Geist for the interface; Geist Mono for dates and metadata. All fonts are self-hosted.
 - **Colour:** a pale ledger-green paper (`#EEF0E8`) with green-black ink (`#16201B`) and a single vermilion accent (`#C23A1E`). The night edition inverts this to `#0E1512`, `#E4E8DE` and `#FF7A59`. Body text meets WCAG AA contrast in both themes.

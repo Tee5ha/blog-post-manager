@@ -80,7 +80,7 @@ export function RootLayout() {
         data-chrome
         className="border-rule text-muted mt-10 flex flex-wrap justify-between gap-4 border-t py-6 text-sm"
       >
-        <p>Folio. Written and edited by its contributors.</p>
+        <p>Editique. Written and edited by its contributors.</p>
         <button type="button" onClick={() => setShortcutsOpen(true)} className="hover:text-accent">
           Keyboard shortcuts <kbd className="border-rule ml-1 border px-1 font-mono text-[11px]">?</kbd>
         </button>

@@ -137,7 +137,7 @@ function Article({ post }: { post: Post }) {
         open={confirming}
         onOpenChange={setConfirming}
         title="Delete this post?"
-        description={`“${post.title}” will be removed from Folio. You can undo this for a few seconds afterwards.`}
+        description={`“${post.title}” will be removed from Editique. You can undo this for a few seconds afterwards.`}
         confirmLabel="Delete post"
         destructive
         onConfirm={() => void handleDelete()}

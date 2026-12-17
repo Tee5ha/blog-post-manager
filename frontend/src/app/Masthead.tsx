@@ -4,6 +4,7 @@ import { useAuth } from '@/features/auth/auth-context'
 import { useTheme } from '@/features/theme/theme'
 import { cn } from '@/lib/cn'
 import { formatEditionDate } from '@/lib/format'
+import { AccountMenu } from './AccountMenu'
 
 const navLinkClasses = ({ isActive }: { isActive: boolean }) =>
   cn('hover:text-accent transition-colors', isActive && 'text-accent')
@@ -33,38 +34,6 @@ export function Masthead({ onOpenPalette }: { onOpenPalette: () => void }) {
               Ctrl K
             </kbd>
           </button>
-          {status === 'authenticated' ? (
-            <>
-              <NavLink to="/posts/new" className={navLinkClasses}>
-                Write
-              </NavLink>
-              <NavLink to="/me/posts" className={navLinkClasses}>
-                My posts
-              </NavLink>
-              <NavLink to="/me/library" className={navLinkClasses}>
-                Library
-              </NavLink>
-              <NavLink to="/me/profile" className={navLinkClasses}>
-                Profile
-              </NavLink>
-              <button
-                type="button"
-                onClick={() => void logout()}
-                className="hover:text-accent transition-colors"
-              >
-                Sign out<span className="sr-only"> {user?.displayName}</span>
-              </button>
-            </>
-          ) : status === 'anonymous' ? (
-            <>
-              <NavLink to="/login" className={navLinkClasses}>
-                Sign in
-              </NavLink>
-              <NavLink to="/register" className={navLinkClasses}>
-                Create account
-              </NavLink>
-            </>
-          ) : null}
           <button
             type="button"
             onClick={toggle}
@@ -77,6 +46,23 @@ export function Masthead({ onOpenPalette }: { onOpenPalette: () => void }) {
               <Moon aria-hidden="true" className="size-4" />
             )}
           </button>
+          {status === 'authenticated' && user ? (
+            <>
+              <NavLink to="/posts/new" className={navLinkClasses}>
+                Write
+              </NavLink>
+              <AccountMenu user={user} onSignOut={() => void logout()} />
+            </>
+          ) : status === 'anonymous' ? (
+            <>
+              <NavLink to="/login" className={navLinkClasses}>
+                Sign in
+              </NavLink>
+              <NavLink to="/register" className={navLinkClasses}>
+                Create account
+              </NavLink>
+            </>
+          ) : null}
         </nav>
       </div>
 
@@ -92,7 +78,7 @@ export function Masthead({ onOpenPalette }: { onOpenPalette: () => void }) {
             )}
             style={{ fontVariationSettings: "'opsz' 72" }}
           >
-            Folio
+            Editique
           </Link>
           {isHome ? (
             <p className="text-muted max-w-xs pb-2 font-serif text-lg leading-snug italic">
@@ -101,14 +87,6 @@ export function Masthead({ onOpenPalette }: { onOpenPalette: () => void }) {
           ) : null}
         </div>
       </div>
-      {user && isHome ? (
-        <p className="text-muted mt-2 text-right text-sm">
-          Signed in as{' '}
-          <Link to={`/writers/${user.id}`} className="text-ink hover:text-accent">
-            {user.displayName}
-          </Link>
-        </p>
-      ) : null}
     </header>
   )
 }

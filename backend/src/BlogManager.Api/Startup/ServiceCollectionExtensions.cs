@@ -88,7 +88,7 @@ internal static class ServiceCollectionExtensions
     private static void AddApiOpenApi(this IServiceCollection services) =>
         services.AddOpenApi(options => options.AddDocumentTransformer((document, _, _) =>
         {
-            document.Info.Title = "Folio API";
+            document.Info.Title = "Editique API";
             document.Info.Description = "Blog post manager API. Errors use RFC 9457 problem details.";
             document.Components ??= new OpenApiComponents();
             document.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();

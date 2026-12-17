@@ -15,7 +15,7 @@ import { gridSpans } from './layout'
 import { usePostList, useTags } from './queries'
 
 const sorts: PostSort[] = ['newest', 'oldest', 'title']
-const viewKey = 'folio:view'
+const viewKey = 'editique:view'
 
 function parseSort(value: string | null): PostSort {
   return sorts.find((sort) => sort === value) ?? 'newest'

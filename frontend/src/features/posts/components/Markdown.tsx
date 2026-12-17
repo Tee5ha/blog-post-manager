@@ -6,7 +6,7 @@ import { cn } from '@/lib/cn'
 
 export function Markdown({ content, className }: { content: string; className?: string }) {
   return (
-    <div className={cn('prose-folio', className)}>
+    <div className={cn('prose-editique', className)}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[rehypeSanitize, rehypeSlug]}

@@ -65,7 +65,7 @@ try
     if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("OpenApi:Enabled"))
     {
         app.MapOpenApi();
-        app.MapScalarApiReference(options => options.WithTitle("Folio API"));
+        app.MapScalarApiReference(options => options.WithTitle("Editique API"));
     }
 
     app.MapControllers();
