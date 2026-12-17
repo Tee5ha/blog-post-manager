@@ -14,7 +14,7 @@ async function seriousViolations(page: Page) {
 for (const theme of ['light', 'dark'] as const) {
   test.describe(`${theme} theme`, () => {
     test.beforeEach(async ({ page }) => {
-      await page.addInitScript((value) => localStorage.setItem('folio:theme', value), theme)
+      await page.addInitScript((value) => localStorage.setItem('editique:theme', value), theme)
     })
 
     test('home page has no serious accessibility violations', async ({ page }) => {

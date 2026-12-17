@@ -10,7 +10,7 @@ test('register, write, read, edit, delete and undo a post', async ({ page }) => 
   await page.getByLabel('Email').fill(`e2e-${suffix}@example.com`)
   await page.getByLabel('Password').fill('Correct-Horse-42')
   await page.getByRole('button', { name: 'Create account' }).click()
-  await expect(page.getByRole('button', { name: /Sign out/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /Account menu/ })).toBeVisible()
 
   await page.getByRole('link', { name: 'Write' }).click()
   await page.getByLabel('Title').fill(title)
@@ -25,7 +25,7 @@ test('register, write, read, edit, delete and undo a post', async ({ page }) => 
   await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
   await expect(page.getByRole('blockquote')).toContainText('Cash is a fact.')
 
-  await page.getByRole('link', { name: 'Edit' }).click()
+  await page.getByRole('link', { name: 'Edit', exact: true }).click()
   const editedTitle = `${title} revised`
   await page.getByLabel('Title').fill(editedTitle)
   await page.getByRole('button', { name: 'Save changes' }).click()

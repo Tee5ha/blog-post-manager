@@ -22,7 +22,7 @@ test('save a post, keep a private note, and find both in the library', async ({
   await page.getByLabel('Email').fill(`reader-${uniqueSuffix()}@example.com`)
   await page.getByLabel('Password').fill('Correct-Horse-42')
   await page.getByRole('button', { name: 'Create account' }).click()
-  await expect(page.getByRole('button', { name: /Sign out/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /Account menu/ })).toBeVisible()
 
   await page
     .getByRole('link', { name: 'Why Idempotency Keys Matter in Payment APIs' })
@@ -47,7 +47,8 @@ test('save a post, keep a private note, and find both in the library', async ({
   await expect(page.locator('#note-status')).toHaveText(/^Saved /)
   await expectNoSeriousViolations(page)
 
-  await page.getByRole('link', { name: 'Library' }).click()
+  await page.getByRole('button', { name: /Account menu/ }).click()
+  await page.getByRole('menuitem', { name: 'Library' }).click()
   const saved = page
     .getByRole('main')
     .getByRole('link', { name: 'Why Idempotency Keys Matter in Payment APIs' })

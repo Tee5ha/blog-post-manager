@@ -1,7 +1,7 @@
 ;(function () {
   var theme = 'light'
   try {
-    var stored = localStorage.getItem('folio:theme')
+    var stored = localStorage.getItem('editique:theme')
     var dark = stored ? stored === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches
     theme = dark ? 'dark' : 'light'
   } catch (e) {

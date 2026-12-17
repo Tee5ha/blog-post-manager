@@ -12,7 +12,7 @@ export default function NewPostPage() {
       mode="create"
       heading="New post"
       initial={emptyPost}
-      draftKey="folio:draft:new"
+      draftKey="editique:draft:new"
       save={async (input) => (await create.mutateAsync(input)).data}
     />
   )

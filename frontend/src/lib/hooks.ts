@@ -11,7 +11,7 @@ export function useDebouncedValue<T>(value: T, delayMs: number): T {
 
 export function useDocumentTitle(title: string | undefined): void {
   useEffect(() => {
-    document.title = title ? `${title} | Folio` : 'Folio'
+    document.title = title ? `${title} | Editique` : 'Editique'
   }, [title])
 }
 
