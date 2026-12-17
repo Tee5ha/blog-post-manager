@@ -18,7 +18,7 @@ export function useDeleteWithUndo() {
         toast.error(`Couldn't delete the post. ${errorMessage(error)}`)
         return false
       }
-      toast(`Deleted "${post.title}"`, {
+      toast(`Deleted “${post.title}”`, {
         duration: 8000,
         action: {
           label: 'Undo',

@@ -1,5 +1,6 @@
 using BlogManager.Application.Common;
 using BlogManager.Domain.Posts;
+using BlogManager.Domain.Reading;
 using BlogManager.Domain.Users;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
@@ -16,6 +17,10 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
 
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
+    public DbSet<Bookmark> Bookmarks => Set<Bookmark>();
+
+    public DbSet<PostNote> PostNotes => Set<PostNote>();
+
     async Task IUnitOfWork.SaveChangesAsync(CancellationToken cancellationToken)
     {
         try
@@ -26,9 +31,9 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         {
             throw new PreconditionFailedException();
         }
-        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException pg && DatabaseErrors.Translate(pg) is { } translated)
         {
-            throw new ConflictException("This change conflicts with data saved at the same moment. Please try again.");
+            throw translated;
         }
     }
 

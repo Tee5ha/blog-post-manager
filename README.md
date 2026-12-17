@@ -1,29 +1,33 @@
-# Folio
+# Editique
 
 [![CI](https://github.com/Tee5ha/blog-post-manager/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/Tee5ha/blog-post-manager/actions/workflows/ci.yml)
 
-Folio is a full-stack blog post manager. An ASP.NET Core 10 REST API on PostgreSQL handles posts, accounts and concurrency. A React 19 + TypeScript app gives it the look of a financial newspaper. You can browse, search and filter posts, read them as long-form articles, and write them in a Markdown editor with validation, autosave and optional AI suggestions. Everything runs with one Docker command.
+Editique is a full-stack blog post manager made to look and read like an old printed newspaper. An ASP.NET Core 10 REST API on PostgreSQL handles posts, accounts, concurrency and reader data. A React 19 + TypeScript app presents it as a front page with a masthead, a lead story and ruled columns.
+
+Readers can browse, search and filter posts, read them as long-form articles, save them to a personal library and keep private notes on them. Writers get a Markdown editor with validation, autosave and an optional writing assistant, plus a public profile page. Everything runs with one Docker command.
 
 | Front page | Reading a post |
 | --- | --- |
-| ![Front page with a lead story and an asymmetric grid of posts](docs/screenshots/home.png) | ![A post with a drop cap, an engraved cover and a table of contents](docs/screenshots/post.png) |
+| ![Front page with a masthead, a lead story, two featured stories and ruled columns](docs/screenshots/home.png) | ![A post with a drop cap, an engraved cover and a table of contents](docs/screenshots/post.png) |
 | **Editor showing validation** | **Night edition** |
 | ![The post editor with title and content errors](docs/screenshots/editor-validation.png) | ![The front page in the dark theme](docs/screenshots/home-dark.png) |
 
 ## Contents
 
 1. [Quick start](#quick-start)
-2. [Local development](#local-development)
-3. [Requirements traceability](#requirements-traceability)
-4. [Additional features](#additional-features)
-5. [Architecture](#architecture)
-6. [Design decisions and trade-offs](#design-decisions-and-trade-offs)
-7. [Visual design](#visual-design)
-8. [Security](#security)
-9. [Testing](#testing)
-10. [API summary](#api-summary)
-11. [How I used AI tools](#how-i-used-ai-tools)
-12. [Known limitations and next steps](#known-limitations-and-next-steps)
+2. [A tour of the app](#a-tour-of-the-app)
+3. [Local development](#local-development)
+4. [Requirements traceability](#requirements-traceability)
+5. [Additional features](#additional-features)
+6. [Visual design](#visual-design)
+7. [Architecture](#architecture)
+8. [Data model](#data-model)
+9. [Design decisions and trade-offs](#design-decisions-and-trade-offs)
+10. [Security](#security)
+11. [Testing](#testing)
+12. [API summary](#api-summary)
+13. [Troubleshooting](#troubleshooting)
+14. [Known limitations and next steps](#known-limitations-and-next-steps)
 
 ## Quick start
 
@@ -48,10 +52,28 @@ The database is migrated and seeded on first start with 12 posts (two of them dr
 
 | Role | Email | Password |
 | --- | --- | --- |
-| Admin (can edit any post) | `admin@example.com` | `Admin#Demo2026` |
-| Writer | `writer@example.com` | `Writer#Demo2026` |
+| Role | Name shown | Email | Password | What it can do |
+| --- | --- | --- | --- | --- |
+| Admin | Amara Mensah | `admin@example.com` | `Admin#Demo2026` | Write posts, and edit or delete anyone's post |
+| Writer | Theo Laurent | `writer@example.com` | `Writer#Demo2026` | Write posts, and edit or delete their own |
 
-You can also create your own account from the **Create account** link. To start from an empty database, run `docker compose down -v`.
+These are demo credentials for a local install only. You can also create your own account from **Create account**; new accounts are writers. To start again from a clean database, run `docker compose down -v` and then `docker compose up --build`.
+
+## A tour of the app
+
+**Reading.** The front page opens with the newest post as the lead story, then two featured stories with their engraved covers, then the rest set in ruled columns. Use the search box (or press `/`), click a tag, or change the sort order; the address bar keeps your filters, so a filtered view can be shared. The grid and list buttons switch to a compact index. Opening a post shows it as a long-form article with a reading progress bar, reading time and, on wide screens, a table of contents that follows your position.
+
+**Signing in.** **Sign in** and **Create account** sit at the top right. Once you are signed in, they are replaced by **Write** and your name. Click your name for the account menu: view your public profile, edit your name and bio, open **My posts** or your **Library**, or sign out.
+
+**Writing.** **Write** opens the editor. Write in Markdown and switch between write, preview and split views, or use focus mode to hide everything else. Your draft is saved to the browser as you type, and you are warned before leaving with unsaved changes. Under **Visibility**, choose **Draft** to keep a post to yourself or **Published** to put it on the front page. **Suggest** proposes a title, an excerpt and tags. `Ctrl+S` saves.
+
+**Editing and deleting.** Your own posts show **Edit** and **Delete**. If someone else changed the post since you opened it, you choose whether to reload their version or overwrite it. A deleted post can be brought back with **Undo** for a few seconds.
+
+**Your library.** On any post, **Save** adds it to your library, and the **Your notes** panel keeps a private note that saves itself as you write. The **Library** page lists saved posts and notes in two tabs. Nobody else can see your notes, not even an admin.
+
+**Writer pages.** Every byline links to the writer's page, which shows their bio, when they started writing and their published posts.
+
+**Keyboard.** `Ctrl+K` opens search and quick navigation, `/` jumps to the search box, `N` starts a new post, and `?` lists every shortcut. The moon and sun icon switches between the day and night editions.
 
 ## Local development
 
@@ -114,15 +136,15 @@ Items marked **Bonus** were optional in the brief.
 | Input validation | FluentValidation for every request, with field-keyed error messages. Domain invariants are enforced again in the entities | [`Posts/Validators.cs`](backend/src/BlogManager.Application/Posts/Validators.cs), [`Post.cs`](backend/src/BlogManager.Domain/Posts/Post.cs) |
 | SOLID principles | Layers depend inward through interfaces. Services have one job each. New AI providers plug in without changing callers (`IContentAssistant`). Resource-based authorization sits outside the services | [Architecture](#architecture), [ADR 1](docs/adr/0001-layered-monolith.md) |
 | Database | PostgreSQL 17 with EF Core 10 migrations, snake_case naming, indexes, a soft-delete filter and `xmin` concurrency | [`Persistence/`](backend/src/BlogManager.Infrastructure/Persistence) |
-| Unit tests | 156 xUnit tests over Domain and Application, with 93.7% line and 90.9% branch coverage | [`BlogManager.UnitTests`](backend/tests/BlogManager.UnitTests) |
+| Unit tests | 192 xUnit tests over Domain and Application, with 92.5% line and 88.7% branch coverage | [`BlogManager.UnitTests`](backend/tests/BlogManager.UnitTests) |
 | **Bonus:** Docker | Multi-stage, non-root images with health checks. Compose runs the database, API and nginx | [`docker-compose.yml`](docker-compose.yml), [`backend/Dockerfile`](backend/Dockerfile), [`frontend/Dockerfile`](frontend/Dockerfile) |
 | **React UI** | React 19, TypeScript in strict mode, Vite | [`frontend/src`](frontend/src) |
 | Form to add a post | One editor for create and edit, validated on blur and on submit | [`PostEditor.tsx`](frontend/src/features/posts/editor/PostEditor.tsx), [`NewPostPage.tsx`](frontend/src/features/posts/NewPostPage.tsx) |
 | Form to update a post | The same editor, loaded with the post and its ETag, with conflict handling | [`EditPostPage.tsx`](frontend/src/features/posts/EditPostPage.tsx) |
 | Delete a post | Confirm dialog, optimistic removal and an Undo toast | [`useDeleteWithUndo.ts`](frontend/src/features/posts/useDeleteWithUndo.ts), [`PostPage.tsx`](frontend/src/features/posts/PostPage.tsx) |
-| Responsive list or grid | An asymmetric front-page grid with a lead story, or a compact index list. The choice is remembered. Layouts adapt from phone to desktop widths | [`HomePage.tsx`](frontend/src/features/posts/HomePage.tsx), [`StoryCard.tsx`](frontend/src/features/posts/components/StoryCard.tsx) |
+| Responsive list or grid | A newspaper front page (lead story, two featured stories, then ruled columns) or a compact index list. The choice is remembered. Three columns on desktop, two on tablets, one on phones with small cover thumbnails | [`HomePage.tsx`](frontend/src/features/posts/HomePage.tsx), [`StoryCard.tsx`](frontend/src/features/posts/components/StoryCard.tsx) |
 | React state management | TanStack Query for server state, Context + `useReducer` for the session, a reducer-based form hook, URL params for filters | [ADR 6](docs/adr/0006-state-management.md), [`queries.ts`](frontend/src/features/posts/queries.ts), [`AuthProvider.tsx`](frontend/src/features/auth/AuthProvider.tsx), [`usePostForm.ts`](frontend/src/features/posts/editor/usePostForm.ts) |
-| **Bonus:** React Router (home, add, view) | Data router with lazy routes: `/`, `/posts/new`, `/posts/:slug`, plus edit, my posts, sign in, register and 404 | [`router.tsx`](frontend/src/app/router.tsx) |
+| **Bonus:** React Router (home, add, view) | Data router with lazy routes: `/`, `/posts/new`, `/posts/:slug`, plus edit, my posts, library, profile settings, writer pages, sign in, register and 404 | [`router.tsx`](frontend/src/app/router.tsx) |
 | **README:** how to run | [Quick start](#quick-start), [Local development](#local-development) | This file |
 | README: design choices | [Design decisions](#design-decisions-and-trade-offs) and seven ADRs | [`docs/adr`](docs/adr) |
 | README: additional features | [Additional features](#additional-features) | This file |
@@ -130,6 +152,8 @@ Items marked **Bonus** were optional in the brief.
 ## Additional features
 
 - **Accounts and ownership:** registration, sign-in, refresh-token rotation with reuse detection, lockout after repeated failures. Only the author or an admin can edit or delete a post.
+- **Library of saved posts and private notes:** signed-in readers can save any post and keep a private note on it, written in a panel beside the article and saved automatically. **Library** lists saved posts and notes. Notes are visible only to the person who wrote them, admins included.
+- **Writer profiles:** every byline links to the writer's page, with their bio and published posts. Signed-in users change their display name and bio from the account menu under **Edit profile**.
 - **Drafts and publishing:** drafts are private to their author. **My posts** lists both drafts and published posts.
 - **Search, tags, sorting and pagination**, all in the database, all reflected in the URL so views can be shared.
 - **Safe concurrent editing:** ETag / `If-Match` with a dialog to reload or overwrite ([ADR 2](docs/adr/0002-optimistic-concurrency-with-etags.md)).
@@ -137,9 +161,22 @@ Items marked **Bonus** were optional in the brief.
 - **Writing assistant:** suggests titles, an excerpt and tags. It uses an LLM when configured and falls back to built-in rules ([ADR 7](docs/adr/0007-ai-assistant-with-fallback.md)).
 - **Editor comforts:** Markdown with write, preview and split views; a focus mode; autosave to the browser with a restore prompt; a warning before leaving with unsaved changes; `Ctrl+S` to save.
 - **Reading comforts:** a reading progress bar, a table of contents that tracks your position, reading time, and excerpts generated when the author leaves them blank.
-- **Keyboard and command palette:** `Ctrl+K` for commands and search, `/` to search, `N` for a new post, `?` for the shortcut list.
+- **Keyboard and command palette:** `Ctrl+K` to search posts and jump between pages, `/` to search, `N` for a new post, `?` for the shortcut list.
+- **Account menu:** your name in the masthead opens your profile, posts, library and sign out.
 - **Light and dark editions**, following the system setting until you choose.
 - **Operations:** liveness and readiness health checks, rate limiting, request size limits, OpenAPI with a Scalar UI, and CI on every push.
+
+## Visual design
+
+I wanted Editique to feel like an old printed newspaper rather than a typical blog or dashboard: something you read, with the calm, ordered look of a broadsheet from the financial pages. Every visual choice follows from that.
+
+- **The masthead.** The name is set large in a serif across the top, under a heavy double rule, with the date in small type above it as on a printed edition. Inside pages use a smaller masthead so the article comes first.
+- **The front page.** Like a newspaper, it has a hierarchy rather than a uniform grid. The newest story leads with a big headline and its cover; two featured stories follow with covers; everything else is set in text columns separated by thin vertical and horizontal rules. Covers are kept to the top stories so they stay special, and more headlines fit on screen.
+- **Paper and ink.** The background is a pale, slightly green newsprint (`#EEF0E8`) with green-black ink (`#16201B`) and a single vermilion accent (`#C23A1E`) used sparingly for links, highlights and the active state. The night edition inverts it to `#0E1512`, `#E4E8DE` and `#FF7A59`. Body text meets WCAG AA contrast in both.
+- **Type.** Newsreader, a serif designed for news text with optical sizes, carries headlines and articles. Geist is used for interface controls and Geist Mono for dates, tags and reading times, like the small print in a stock table. All fonts are self-hosted.
+- **Rules, not cards.** Stories are divided by thin lines as in print, with no drop shadows or floating cards. Articles open with a drop cap.
+- **Engraved covers.** Instead of stock photos, each post gets a cover drawn like the guilloche engraving on a banknote or share certificate. It is generated as SVG from the post's ID and tags, so it is unique, always the same for a given post, and needs no uploads.
+- **Small modern touches.** The sign-in card, account menu and editor stay quiet and modern so they don't fight the paper look. Motion is limited to one staggered reveal on the front page and is switched off when the system asks for reduced motion.
 
 ## Architecture
 
@@ -170,8 +207,8 @@ flowchart LR
 
 ```
 backend/
-  src/BlogManager.Domain/          Post, Tag, User, RefreshToken and their rules
-  src/BlogManager.Application/     PostService, AuthService, AssistService, validators, contracts
+  src/BlogManager.Domain/          Post, Tag, User, RefreshToken, Bookmark, PostNote and their rules
+  src/BlogManager.Application/     post, auth, assist, reading and profile services, validators, contracts
   src/BlogManager.Infrastructure/  AppDbContext, migrations, repositories, seed data, JWT, assistants
   src/BlogManager.Api/             controllers, problem details, correlation IDs, auth, rate limits
   tests/                           unit tests and Testcontainers integration tests
@@ -180,11 +217,26 @@ frontend/src/
   features/posts/                  pages, editor, queries, covers, Markdown rendering
   features/auth/                   session context, sign-in and registration
   features/command/                command palette and shortcuts
+  features/reading/                saved posts, private notes and the library
+  features/profiles/               writer pages and profile settings
   components/ui/                   buttons, fields, dialogs and states built on Radix
   lib/api/                         typed client generated from OpenAPI, errors, session refresh
 e2e/                               Playwright end-to-end, accessibility and screenshot tests
 docs/adr/                          architecture decision records
 ```
+
+## Data model
+
+| Table | What it holds | Notes |
+| --- | --- | --- |
+| `users` | Accounts: email, display name, bio, role, password hash, lockout state | Unique email (stored lower-case) |
+| `posts` | Title, slug, Markdown content, excerpt, status, author, published and updated times | Unique slug; indexes on status and publish date, and on author. Soft-deleted rows are hidden by a global query filter. `xmin` is the concurrency token behind ETags |
+| `tags`, `post_tags` | Tag names and the posts they belong to | Unique tag name |
+| `refresh_tokens` | Hashed refresh tokens, grouped into families | Only hashes are stored; reusing a rotated token revokes the whole family |
+| `bookmarks` | A user's saved posts | Primary key is (user, post), so saving twice is harmless |
+| `post_notes` | A user's private note on a post | One note per user and post, written with a single upsert so overlapping saves cannot conflict |
+
+All identifiers are time-ordered UUID v7s. Deleting a user or post removes their bookmarks and notes through cascading foreign keys. Migrations live in [`Persistence/Migrations`](backend/src/BlogManager.Infrastructure/Persistence/Migrations) and run on start-up in Development and Docker.
 
 ## Design decisions and trade-offs
 
@@ -200,19 +252,9 @@ docs/adr/                          architecture decision records
 - **A typed API contract.** The web app's types are generated from the API's OpenAPI document, so a contract change breaks the frontend build rather than production.
 - **Version pins.** TypeScript stays on 5.9 and ESLint on 9, because `typescript-eslint` and `eslint-plugin-jsx-a11y` do not yet support newer majors.
 
-## Visual design
-
-The brief is a blog manager, so Folio borrows from the financial press: a paper you read, not a dashboard.
-
-- **Type:** Newsreader, an optical-size serif, for headlines and reading; Geist for the interface; Geist Mono for dates and metadata. All fonts are self-hosted.
-- **Colour:** a pale ledger-green paper (`#EEF0E8`) with green-black ink (`#16201B`) and a single vermilion accent (`#C23A1E`). The night edition inverts this to `#0E1512`, `#E4E8DE` and `#FF7A59`. Body text meets WCAG AA contrast in both themes.
-- **Layout:** a newspaper masthead, a lead story, then an asymmetric grid of two- and three-column rows. Thin rules separate stories instead of cards and shadows.
-- **Signature:** every post gets a cover engraved like a banknote guilloche, generated as SVG from the post's ID and tags. It is the same every time and needs no image uploads.
-- **Motion:** a single staggered reveal on the front page. It is switched off when the system asks for reduced motion.
-
 ## Security
 
-- Passwords hashed with ASP.NET Core Identity's PBKDF2 hasher. Account lockout after five failures. Uniform error messages, and timing equalised for unknown emails.
+- Passwords hashed with ASP.NET Core Identity's PBKDF2 hasher. A password policy on both server and client: 12–128 characters with upper and lower case, a number and a symbol. The sign-up form shows the requirements live. Emails are checked against a strict address pattern. Account lockout after five failures. Uniform error messages, and timing equalised for unknown emails.
 - Short-lived JWT access tokens (HS256, validated issuer, audience, lifetime and key; 30-second clock skew). Rotating, hashed refresh tokens with reuse detection.
 - Resource-based authorization: only the author or an admin can change a post. Other users' drafts return `404`, so their existence is not revealed.
 - Rate limits on sign-in, writes and AI calls, with `429` problem details and `Retry-After`.
@@ -226,10 +268,10 @@ The brief is a blog manager, so Folio borrows from the financial press: a paper 
 
 | Suite | Tools | Count | Notes |
 | --- | --- | --- | --- |
-| Backend unit | xUnit v3, NSubstitute, Shouldly | 156 | 93.7% line and 90.9% branch coverage of Domain + Application (coverlet) |
-| Backend integration | xUnit v3, WebApplicationFactory, Testcontainers PostgreSQL | 40 | CRUD, validation and error shapes, auth flows, ownership, ETags, soft delete, search and paging, rate limits, health |
-| Frontend | Vitest, Testing Library, MSW | 24 | Lists and states, post view, sanitising, editor validation, server error mapping, conflicts, delete and undo, protected routes |
-| End-to-end | Playwright, axe-core | 8 | Register → write → read → edit → delete → undo, sign-in redirects, and axe scans of the home, post and editor pages in both themes with zero serious or critical issues |
+| Backend unit | xUnit v3, NSubstitute, Shouldly | 192 | 92.5% line and 88.7% branch coverage of Domain + Application (coverlet) |
+| Backend integration | xUnit v3, WebApplicationFactory, Testcontainers PostgreSQL | 51 | CRUD, validation and error shapes, auth flows, ownership, ETags, soft delete, search and paging, rate limits, health, bookmarks and notes including privacy and simultaneous saves, writer profiles |
+| Frontend | Vitest, Testing Library, MSW | 51 | Lists and states, post view, sanitising, editor validation, server error mapping, conflicts, delete and undo, protected routes, saving and notes, the library, writer pages and profile settings, email and password rules, the account menu, the front-page layout |
+| End-to-end | Playwright, axe-core | 9 | Register → write → read → edit → delete → undo (the test removes its own posts afterwards), save a post and keep a note, sign-in redirects, and axe scans of the home, post, editor and library pages in both themes with zero serious or critical issues |
 
 ```bash
 # backend (from backend/)
@@ -255,7 +297,7 @@ Interactive reference: http://localhost:8080/scalar/v1. All errors are `applicat
 
 | Method | Path | Auth | Notes |
 | --- | --- | --- | --- |
-| `GET` | `/api/v1/posts` | Optional | `page`, `pageSize` (max 50), `search`, `tag`, `sort` (`newest`, `oldest`, `title`), `author=me` (includes your drafts) |
+| `GET` | `/api/v1/posts` | Optional | `page`, `pageSize` (max 50), `search`, `tag`, `sort` (`newest`, `oldest`, `title`), `author=me` (includes your drafts) or `authorId` (published posts by one writer) |
 | `GET` | `/api/v1/posts/{id}` | Optional | Returns `ETag` |
 | `GET` | `/api/v1/posts/by-slug/{slug}` | Optional | Returns `ETag`. Drafts are visible only to their author or an admin |
 | `POST` | `/api/v1/posts` | Required | `201` with `Location` and `ETag` |
@@ -266,12 +308,26 @@ Interactive reference: http://localhost:8080/scalar/v1. All errors are `applicat
 | `POST` | `/api/v1/auth/register`, `/login` | None | Returns an access token and sets the refresh cookie |
 | `POST` | `/api/v1/auth/refresh`, `/logout` | Refresh cookie | Rotates or revokes the refresh token |
 | `GET` | `/api/v1/auth/me` | Required | The current user |
+| `GET` | `/api/v1/writers/{id}` | None | A writer's name, bio, join date and published post count |
+| `PUT` | `/api/v1/me/profile` | Required | Change your display name and bio |
 | `POST` | `/api/v1/assist/suggestions` | Required | Title, excerpt and tag suggestions, with their source |
+| `GET` | `/api/v1/me/reading/{postId}` | Required | Whether you saved the post, and your note |
+| `GET` | `/api/v1/me/bookmarks`, `/api/v1/me/notes` | Required | Your saved posts and your notes, paged |
+| `PUT`, `DELETE` | `/api/v1/me/bookmarks/{postId}` | Required | Save or unsave a post. Idempotent, `204` |
+| `PUT`, `DELETE` | `/api/v1/me/notes/{postId}` | Required | Create or replace your note (up to 5,000 characters), or delete it |
 | `GET` | `/health/live`, `/health/ready` | None | Liveness, and readiness including the database |
 
-## How I used AI tools
+## Troubleshooting
 
-<!-- Teesha: write this section yourself -->
+| Problem | Fix |
+| --- | --- |
+| Port 8080 or 5433 is already in use | Stop the other program, or change the left-hand port in `docker-compose.yml` (for example `"8081:8080"`) |
+| Sign-in says "Too many requests" | Sign-in and registration allow 10 attempts per minute per address. Wait a minute and try again |
+| The demo accounts don't work | The database may hold data from an older version. Run `docker compose down -v`, then `docker compose up --build` |
+| The page looks out of date after an update | Rebuild with `docker compose up --build`, then hard-refresh the browser (`Ctrl+Shift+R`) |
+| Integration tests can't start | They start PostgreSQL in a container, so Docker must be running |
+| End-to-end tests fail with sign-in timeouts | Run them against a freshly started stack, and not more than once a minute, because of the sign-in rate limit |
+| The writing assistant only uses built-in rules | That is the default. Set `AI_PROVIDER=anthropic` and `AI_API_KEY` in `.env` to use a language model instead |
 
 ## Known limitations and next steps
 
@@ -282,4 +338,6 @@ Interactive reference: http://localhost:8080/scalar/v1. All errors are `applicat
 - **Search uses `ILIKE`.** It is fine at this size. PostgreSQL full-text search with a GIN index would scale further and rank results.
 - **Rate limits are per instance.** Several API instances would need a shared store such as Redis.
 - **Autosaved drafts live in one browser.** Server-side draft revisions would let authors switch devices.
-- **Frontend coverage is 74% of lines.** The command palette, keyboard shortcuts and the editor's focus and split views have no automated tests yet.
+- **No following or personalised feed yet.** Writer pages are the first step; following writers and a "from writers you follow" section on the front page would come next.
+- **No sign-in with Google or other providers.** Accounts use email and password only.
+- **Frontend coverage is 77% of lines.** The command palette, keyboard shortcuts and the editor's focus and split views have no automated tests yet.

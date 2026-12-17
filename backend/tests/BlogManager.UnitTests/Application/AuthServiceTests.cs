@@ -10,7 +10,7 @@ namespace BlogManager.UnitTests.Application;
 
 public sealed class AuthServiceTests
 {
-    private const string Password = "correct-horse-battery";
+    private const string Password = "Correct-Horse-7battery";
 
     private readonly IUserRepository _users = Substitute.For<IUserRepository>();
     private readonly IRefreshTokenRepository _refreshTokens = Substitute.For<IRefreshTokenRepository>();
@@ -227,7 +227,7 @@ public sealed class AuthServiceTests
 
         var dto = await _service.GetCurrentUserAsync(Ct);
 
-        dto.ShouldBe(new UserDto(user.Id, user.Email, user.DisplayName, UserRole.Admin));
+        dto.ShouldBe(new UserDto(user.Id, user.Email, user.DisplayName, null, UserRole.Admin));
     }
 
     private RefreshToken ArrangeStoredToken(User user, Guid familyId, string raw)

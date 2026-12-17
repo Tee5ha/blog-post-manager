@@ -23,9 +23,15 @@ internal sealed class PostRepository(AppDbContext db) : IPostRepository
     {
         var query = db.Posts.AsNoTracking();
 
-        query = criteria.AuthorId is { } authorId
-            ? query.Where(p => p.AuthorId == authorId)
-            : query.Where(p => p.Status == PostStatus.Published);
+        if (criteria.AuthorId is { } authorId)
+        {
+            query = query.Where(p => p.AuthorId == authorId);
+        }
+
+        if (!criteria.IncludeDrafts)
+        {
+            query = query.Where(p => p.Status == PostStatus.Published);
+        }
 
         if (criteria.Search is { } search)
         {
@@ -50,25 +56,16 @@ internal sealed class PostRepository(AppDbContext db) : IPostRepository
             _ => query.OrderByDescending(p => p.PublishedAt ?? p.CreatedAt).ThenByDescending(p => p.Id),
         };
 
-        var items = await ordered
-            .Skip((criteria.Page - 1) * criteria.PageSize)
-            .Take(criteria.PageSize)
-            .Select(p => new PostSummaryDto(
-                p.Id,
-                p.Title,
-                p.Slug,
-                p.Excerpt,
-                p.Tags.OrderBy(t => t.Name).Select(t => t.Name).ToList(),
-                p.Status,
-                new AuthorDto(p.AuthorId, p.Author!.DisplayName),
-                p.PublishedAt,
-                p.CreatedAt,
-                p.UpdatedAt,
-                p.ReadingTimeMinutes))
+        var items = await PostSummaries.Project(ordered
+                .Skip((criteria.Page - 1) * criteria.PageSize)
+                .Take(criteria.PageSize))
             .ToListAsync(cancellationToken);
 
         return new PagedResult<PostSummaryDto>(items, totalCount);
     }
+
+    public Task<int> CountPublishedByAuthorAsync(Guid authorId, CancellationToken cancellationToken) =>
+        db.Posts.CountAsync(p => p.AuthorId == authorId && p.Status == PostStatus.Published, cancellationToken);
 
     public async Task<IReadOnlyList<string>> GetSlugsStartingWithAsync(string baseSlug, CancellationToken cancellationToken) =>
         await db.Posts.IgnoreQueryFilters()

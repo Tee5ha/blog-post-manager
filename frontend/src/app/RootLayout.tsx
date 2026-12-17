@@ -1,15 +1,24 @@
-import { useEffect, useRef, useState, ViewTransition } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, ViewTransition } from 'react'
 import { Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router'
 import { Toaster } from 'sonner'
-import { CommandPalette } from '@/features/command/CommandPalette'
-import { ShortcutsDialog } from '@/features/command/ShortcutsDialog'
 import { useTheme } from '@/features/theme/theme'
 import { isTypingTarget } from '@/lib/hooks'
 import { Masthead } from './Masthead'
 
+const CommandPalette = lazy(() =>
+  import('@/features/command/CommandPalette').then((module) => ({ default: module.CommandPalette })),
+)
+const ShortcutsDialog = lazy(() =>
+  import('@/features/command/ShortcutsDialog').then((module) => ({ default: module.ShortcutsDialog })),
+)
+
 export function RootLayout() {
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
+  const [paletteUsed, setPaletteUsed] = useState(false)
+  const [shortcutsUsed, setShortcutsUsed] = useState(false)
+  if (paletteOpen && !paletteUsed) setPaletteUsed(true)
+  if (shortcutsOpen && !shortcutsUsed) setShortcutsUsed(true)
   const { theme } = useTheme()
   const location = useLocation()
   const navigate = useNavigate()
@@ -71,17 +80,21 @@ export function RootLayout() {
         data-chrome
         className="border-rule text-muted mt-10 flex flex-wrap justify-between gap-4 border-t py-6 text-sm"
       >
-        <p>Folio. Written and edited by its contributors.</p>
+        <p>Editique. Written and edited by its contributors.</p>
         <button type="button" onClick={() => setShortcutsOpen(true)} className="hover:text-accent">
           Keyboard shortcuts <kbd className="border-rule ml-1 border px-1 font-mono text-[11px]">?</kbd>
         </button>
       </footer>
-      <CommandPalette
-        open={paletteOpen}
-        onOpenChange={setPaletteOpen}
-        onShowShortcuts={() => setShortcutsOpen(true)}
-      />
-      <ShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
+      <Suspense fallback={null}>
+        {paletteUsed ? (
+          <CommandPalette
+            open={paletteOpen}
+            onOpenChange={setPaletteOpen}
+            onShowShortcuts={() => setShortcutsOpen(true)}
+          />
+        ) : null}
+        {shortcutsUsed ? <ShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} /> : null}
+      </Suspense>
       <Toaster
         theme={theme}
         position="bottom-left"

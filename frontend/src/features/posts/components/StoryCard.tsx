@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import type { PostSummary } from '@/lib/api/types'
 import { cn, revealStyle } from '@/lib/cn'
 import { coverSeed } from '../guilloche'
+import { AuthorLink } from './AuthorLink'
 import { Cover } from './Cover'
 import { PostMeta } from './PostMeta'
 
@@ -39,7 +40,7 @@ export function StoryCard({ post, index, className }: StoryProps) {
   return (
     <article className={cn('reveal group flex flex-col gap-3', className)} style={revealStyle(index)}>
       <Link to={`/posts/${post.slug}`} tabIndex={-1} aria-hidden="true">
-        <Cover seed={coverSeed(post)} />
+        <Cover seed={coverSeed(post)} className="aspect-[5/2] sm:aspect-[8/5]" />
       </Link>
       <h3 className="font-serif text-2xl leading-tight font-semibold text-balance">
         <Link to={`/posts/${post.slug}`} className="group-hover:text-accent transition-colors">
@@ -50,6 +51,27 @@ export function StoryCard({ post, index, className }: StoryProps) {
         {post.excerpt}
       </p>
       <PostMeta post={post} className="mt-auto" />
+    </article>
+  )
+}
+
+export function ColumnStory({ post, index, className }: StoryProps) {
+  return (
+    <article className={cn('reveal group flex gap-4', className)} style={revealStyle(index)}>
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
+        <h3 className="font-serif text-xl leading-snug font-semibold text-balance">
+          <Link to={`/posts/${post.slug}`} className="group-hover:text-accent transition-colors">
+            {post.title}
+          </Link>
+        </h3>
+        <p className="text-muted line-clamp-3 font-serif text-[15px] leading-relaxed text-pretty">
+          {post.excerpt}
+        </p>
+        <PostMeta post={post} className="mt-auto pt-1" />
+      </div>
+      <Link to={`/posts/${post.slug}`} tabIndex={-1} aria-hidden="true" className="w-20 shrink-0 sm:hidden">
+        <Cover seed={coverSeed(post)} className="aspect-square" />
+      </Link>
     </article>
   )
 }
@@ -78,7 +100,7 @@ export function IndexRow({ post, index }: StoryProps) {
         </h3>
         <p className="text-muted line-clamp-2 text-sm leading-relaxed">{post.excerpt}</p>
         <p className="text-muted flex flex-wrap gap-x-4 text-xs">
-          <span className="text-ink">{post.author.displayName}</span>
+          <AuthorLink author={post.author} />
           <span className="font-mono">{post.readingTimeMinutes} min</span>
           {post.tags.map((tag) => (
             <span key={tag} className="font-mono">

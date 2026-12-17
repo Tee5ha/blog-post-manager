@@ -9,13 +9,13 @@ import { cn } from '@/lib/cn'
 import { useDebouncedValue, useDocumentTitle } from '@/lib/hooks'
 import { readStorage, writeStorage } from '@/lib/storage'
 import { Pagination } from './components/Pagination'
-import { IndexRow, LeadStory, StoryCard } from './components/StoryCard'
+import { ColumnStory, IndexRow, LeadStory, StoryCard } from './components/StoryCard'
 import { ListToolbar, type ViewMode } from './components/ListToolbar'
-import { gridSpans } from './layout'
+import { splitFrontPage } from './layout'
 import { usePostList, useTags } from './queries'
 
 const sorts: PostSort[] = ['newest', 'oldest', 'title']
-const viewKey = 'folio:view'
+const viewKey = 'editique:view'
 
 function parseSort(value: string | null): PostSort {
   return sorts.find((sort) => sort === value) ?? 'newest'
@@ -172,21 +172,35 @@ export default function HomePage() {
 
 function StoryGrid({ items, withLead }: { items: PostSummary[]; withLead: boolean }) {
   const [lead, ...rest] = items
-  const stories = withLead ? rest : items
-  const spans = gridSpans(stories.length)
+  const { featured, columns } = splitFrontPage(withLead ? rest : items)
+  const firstColumnIndex = (withLead ? 1 : 0) + featured.length
   return (
     <>
       {withLead && lead ? <LeadStory post={lead} index={0} /> : null}
-      <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-6">
-        {stories.map((post, index) => (
-          <StoryCard
-            key={post.id}
-            post={post}
-            index={index + 1}
-            className={spans[index] === 3 ? 'lg:col-span-3' : 'lg:col-span-2'}
-          />
-        ))}
-      </div>
+      {featured.length > 0 ? (
+        <div className="border-rule-strong grid gap-y-10 border-b pb-10 sm:grid-cols-2">
+          {featured.map((post, index) => (
+            <StoryCard
+              key={post.id}
+              post={post}
+              index={index + (withLead ? 1 : 0)}
+              className="sm:even:border-rule sm:odd:pr-8 sm:even:border-l sm:even:pl-8"
+            />
+          ))}
+        </div>
+      ) : null}
+      {columns.length > 0 ? (
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3">
+          {columns.map((post, index) => (
+            <ColumnStory
+              key={post.id}
+              post={post}
+              index={firstColumnIndex + index}
+              className="border-rule border-b py-6 sm:max-lg:odd:pr-6 sm:max-lg:even:border-l sm:max-lg:even:pl-6 lg:px-6 lg:[&:not(:nth-child(3n+1))]:border-l lg:[&:nth-child(3n)]:pr-0 lg:[&:nth-child(3n+1)]:pl-0"
+            />
+          ))}
+        </div>
+      ) : null}
     </>
   )
 }

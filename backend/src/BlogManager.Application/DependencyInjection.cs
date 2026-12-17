@@ -1,6 +1,8 @@
 using BlogManager.Application.Assist;
 using BlogManager.Application.Auth;
 using BlogManager.Application.Posts;
+using BlogManager.Application.Profiles;
+using BlogManager.Application.Reading;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -14,6 +16,8 @@ public static class DependencyInjection
         services.AddScoped<IPostService, PostService>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IAssistService, AssistService>();
+        services.AddScoped<IReadingService, ReadingService>();
+        services.AddScoped<IProfileService, ProfileService>();
         return services;
     }
 }

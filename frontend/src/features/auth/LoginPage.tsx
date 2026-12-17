@@ -1,3 +1,4 @@
+import { LogIn, Lock, Mail } from 'lucide-react'
 import { useDocumentTitle } from '@/lib/hooks'
 import { useAuth } from './auth-context'
 import { AuthForm } from './AuthForm'
@@ -9,17 +10,31 @@ export default function LoginPage() {
 
   return (
     <AuthForm
-      title="Sign in"
-      intro="Sign in to write, edit and publish posts."
+      icon={LogIn}
+      title="Welcome back"
+      intro="Sign in to your account"
       submitLabel="Sign in"
-      pendingLabel="Signing in"
+      pendingLabel="Signing in…"
       schema={loginSchema}
       onSubmit={(values) => login(values.email, values.password)}
       fields={[
-        { name: 'email', label: 'Email', type: 'email', autoComplete: 'email' },
-        { name: 'password', label: 'Password', type: 'password', autoComplete: 'current-password' },
+        {
+          name: 'email',
+          label: 'Email',
+          type: 'email',
+          autoComplete: 'email',
+          icon: Mail,
+          placeholder: 'you@example.com',
+        },
+        {
+          name: 'password',
+          label: 'Password',
+          type: 'password',
+          autoComplete: 'current-password',
+          icon: Lock,
+        },
       ]}
-      footer={{ text: 'New to Folio?', linkLabel: 'Create an account', to: '/register' }}
+      footer={{ text: 'Don’t have an account?', linkLabel: 'Create one', to: '/register' }}
     />
   )
 }

@@ -6,7 +6,8 @@ public sealed class User
 {
     public const int DisplayNameMinLength = 2;
     public const int DisplayNameMaxLength = 60;
-    public const int EmailMaxLength = 254;
+    public const int EmailMaxLength = EmailAddress.MaxLength;
+    public const int BioMaxLength = 300;
     public const int MaxFailedLogins = 5;
     public static readonly TimeSpan LockoutDuration = TimeSpan.FromMinutes(15);
 
@@ -19,6 +20,8 @@ public sealed class User
     public string Email { get; private set; } = null!;
 
     public string DisplayName { get; private set; } = null!;
+
+    public string? Bio { get; private set; }
 
     public string PasswordHash { get; private set; } = null!;
 
@@ -33,7 +36,7 @@ public sealed class User
     public static User Create(string email, string displayName, string passwordHash, UserRole role, DateTimeOffset now)
     {
         var normalizedEmail = NormalizeEmail(email);
-        if (normalizedEmail.Length is 0 or > EmailMaxLength || !normalizedEmail.Contains('@', StringComparison.Ordinal))
+        if (!EmailAddress.IsValid(normalizedEmail))
         {
             throw new DomainException("email", "A valid email address is required.");
         }
@@ -54,7 +57,7 @@ public sealed class User
         };
     }
 
-    public static string NormalizeEmail(string? email) => (email ?? string.Empty).Trim().ToLowerInvariant();
+    public static string NormalizeEmail(string? email) => EmailAddress.Normalize(email);
 
     public bool IsLockedOut(DateTimeOffset now) => LockoutEndsAt is { } endsAt && endsAt > now;
 
@@ -80,4 +83,11 @@ public sealed class User
     }
 
     public void ChangePasswordHash(string passwordHash) => PasswordHash = passwordHash;
+
+    public void UpdateProfile(string displayName, string? bio)
+    {
+        DisplayName = Guard.Length(displayName, "displayName", DisplayNameMinLength, DisplayNameMaxLength);
+        var trimmedBio = bio?.Trim();
+        Bio = string.IsNullOrEmpty(trimmedBio) ? null : Guard.Length(trimmedBio, "bio", 1, BioMaxLength);
+    }
 }

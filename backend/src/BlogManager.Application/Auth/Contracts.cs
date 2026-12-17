@@ -6,7 +6,7 @@ public sealed record RegisterRequest(string? Email, string? Password, string? Di
 
 public sealed record LoginRequest(string? Email, string? Password);
 
-public sealed record UserDto(Guid Id, string Email, string DisplayName, UserRole Role);
+public sealed record UserDto(Guid Id, string Email, string DisplayName, string? Bio, UserRole Role);
 
 public sealed record AuthResponse(string AccessToken, DateTimeOffset AccessTokenExpiresAt, UserDto User);
 

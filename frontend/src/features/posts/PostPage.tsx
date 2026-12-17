@@ -10,7 +10,11 @@ import type { Post } from '@/lib/api/types'
 import { formatDate, readingTime } from '@/lib/format'
 import { useDocumentTitle } from '@/lib/hooks'
 import { useAuth } from '../auth/auth-context'
+import { BookmarkButton } from '../reading/BookmarkButton'
+import { NotePanel, NoteSignInPrompt } from '../reading/NotePanel'
+import { useReadingState } from '../reading/queries'
 import { NotFoundPage } from '@/app/NotFoundPage'
+import { AuthorLink } from './components/AuthorLink'
 import { Cover } from './components/Cover'
 import { Markdown } from './components/Markdown'
 import { ReadingProgress } from './components/ReadingProgress'
@@ -41,7 +45,9 @@ export default function PostPage() {
 }
 
 function Article({ post }: { post: Post }) {
-  const { canManage } = useAuth()
+  const { canManage, status } = useAuth()
+  const signedIn = status === 'authenticated'
+  const reading = useReadingState(post.id, signedIn)
   const navigate = useNavigate()
   const { deleteWithUndo, isDeleting } = useDeleteWithUndo()
   const [confirming, setConfirming] = useState(false)
@@ -76,7 +82,7 @@ function Article({ post }: { post: Post }) {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <p className="text-muted flex flex-wrap items-baseline gap-x-5 gap-y-1 text-sm">
             <span>
-              By <span className="text-ink font-medium">{post.author.displayName}</span>
+              By <AuthorLink author={post.author} className="font-medium" />
             </span>
             <time dateTime={date} className="font-mono text-xs">
               {formatDate(date)}
@@ -86,32 +92,43 @@ function Article({ post }: { post: Post }) {
               <span className="text-accent font-medium">Draft, only you can see this</span>
             ) : null}
           </p>
-          {canManage(post.author.id) ? (
-            <div className="flex gap-2">
-              <Link to={`/posts/${post.id}/edit`} className={buttonClasses('secondary', 'sm')}>
-                Edit
-              </Link>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="px-2"
-                disabled={isDeleting}
-                onClick={() => setConfirming(true)}
-              >
-                Delete
-              </Button>
-            </div>
-          ) : null}
+          <div className="flex flex-wrap items-center gap-2">
+            <BookmarkButton postId={post.id} signedIn={signedIn} isBookmarked={reading.data?.isBookmarked} />
+            {canManage(post.author.id) ? (
+              <>
+                <Link to={`/posts/${post.id}/edit`} className={buttonClasses('secondary', 'sm')}>
+                  Edit
+                </Link>
+                <Button
+                  variant="ghost"
+                  className="px-2 text-sm"
+                  disabled={isDeleting}
+                  onClick={() => setConfirming(true)}
+                >
+                  Delete
+                </Button>
+              </>
+            ) : null}
+          </div>
         </div>
       </header>
 
       <Cover seed={coverSeed(post)} className="max-h-[22rem]" />
 
-      <div id="post-body" className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_14rem] lg:gap-16">
+      <div id="post-body" className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-16">
         <Markdown content={post.content} className="drop-cap mx-auto w-full max-w-[68ch] lg:mx-0" />
-        <aside className="hidden lg:block">
-          <div className="sticky top-8">
-            <TableOfContents headings={headings} />
+        <aside aria-label="Contents and notes" className="mx-auto w-full max-w-[68ch] lg:mx-0">
+          <div className="flex flex-col gap-8 lg:sticky lg:top-8">
+            <div className="hidden lg:block">
+              <TableOfContents headings={headings} />
+            </div>
+            {!signedIn ? (
+              <NoteSignInPrompt />
+            ) : reading.isSuccess ? (
+              <NotePanel key={post.id} postId={post.id} note={reading.data.note ?? null} />
+            ) : reading.isPending ? (
+              <Skeleton className="h-48 w-full" />
+            ) : null}
           </div>
         </aside>
       </div>
@@ -120,7 +137,7 @@ function Article({ post }: { post: Post }) {
         open={confirming}
         onOpenChange={setConfirming}
         title="Delete this post?"
-        description={`"${post.title}" will be removed from Folio. You can undo this for a few seconds afterwards.`}
+        description={`“${post.title}” will be removed from Editique. You can undo this for a few seconds afterwards.`}
         confirmLabel="Delete post"
         destructive
         onConfirm={() => void handleDelete()}

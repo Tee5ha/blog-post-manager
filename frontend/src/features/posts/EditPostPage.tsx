@@ -66,7 +66,7 @@ function EditForm({ post, loadedEtag }: { post: Post; loadedEtag: string }) {
       mode="edit"
       heading="Edit post"
       initial={valuesFromPost(post)}
-      draftKey={`folio:draft:${post.id}`}
+      draftKey={`editique:draft:${post.id}`}
       save={(input) => saveWith(input, etag)}
       conflict={{
         reload: async () => valuesFromPost((await fetchLatest()).data),

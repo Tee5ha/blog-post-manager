@@ -4,6 +4,7 @@ import { useAuth } from '@/features/auth/auth-context'
 import { useTheme } from '@/features/theme/theme'
 import { cn } from '@/lib/cn'
 import { formatEditionDate } from '@/lib/format'
+import { AccountMenu } from './AccountMenu'
 
 const navLinkClasses = ({ isActive }: { isActive: boolean }) =>
   cn('hover:text-accent transition-colors', isActive && 'text-accent')
@@ -25,7 +26,7 @@ export function Masthead({ onOpenPalette }: { onOpenPalette: () => void }) {
             aria-keyshortcuts="Control+K Meta+K"
           >
             <Search aria-hidden="true" className="size-4" />
-            <span className="sr-only sm:not-sr-only">Search and commands</span>
+            <span className="sr-only sm:not-sr-only">Search</span>
             <kbd
               aria-hidden="true"
               className="border-rule hidden border px-1 font-mono text-[11px] sm:inline"
@@ -33,32 +34,6 @@ export function Masthead({ onOpenPalette }: { onOpenPalette: () => void }) {
               Ctrl K
             </kbd>
           </button>
-          {status === 'authenticated' ? (
-            <>
-              <NavLink to="/posts/new" className={navLinkClasses}>
-                Write
-              </NavLink>
-              <NavLink to="/me/posts" className={navLinkClasses}>
-                My posts
-              </NavLink>
-              <button
-                type="button"
-                onClick={() => void logout()}
-                className="hover:text-accent transition-colors"
-              >
-                Sign out<span className="sr-only"> {user?.displayName}</span>
-              </button>
-            </>
-          ) : status === 'anonymous' ? (
-            <>
-              <NavLink to="/login" className={navLinkClasses}>
-                Sign in
-              </NavLink>
-              <NavLink to="/register" className={navLinkClasses}>
-                Create account
-              </NavLink>
-            </>
-          ) : null}
           <button
             type="button"
             onClick={toggle}
@@ -71,34 +46,47 @@ export function Masthead({ onOpenPalette }: { onOpenPalette: () => void }) {
               <Moon aria-hidden="true" className="size-4" />
             )}
           </button>
+          {status === 'authenticated' && user ? (
+            <>
+              <NavLink to="/posts/new" className={navLinkClasses}>
+                Write
+              </NavLink>
+              <AccountMenu user={user} onSignOut={() => void logout()} />
+            </>
+          ) : status === 'anonymous' ? (
+            <>
+              <NavLink to="/login" className={navLinkClasses}>
+                Sign in
+              </NavLink>
+              <NavLink to="/register" className={navLinkClasses}>
+                Create account
+              </NavLink>
+            </>
+          ) : null}
         </nav>
       </div>
 
-      <div className={cn('border-rule-strong mt-3 border-t-4 border-b', isHome ? 'py-6 sm:py-8' : 'py-3')}>
-        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
+      <div className={cn('border-rule-strong mt-3 border-t-4 border-b', isHome ? 'py-4 sm:py-5' : 'py-3')}>
+        <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
           <Link
             to="/"
+            translate="no"
 
             className={cn(
               'font-serif leading-none font-bold tracking-tight',
-              isHome ? 'text-7xl sm:text-8xl lg:text-9xl' : 'text-4xl',
+              isHome ? 'text-5xl sm:text-6xl' : 'text-4xl',
             )}
             style={{ fontVariationSettings: "'opsz' 72" }}
           >
-            Folio
+            Editique
           </Link>
           {isHome ? (
-            <p className="text-muted max-w-xs pb-2 font-serif text-lg leading-snug italic">
+            <p className="text-muted font-serif text-lg leading-snug italic">
               Notes on markets, money and the systems underneath them.
             </p>
           ) : null}
         </div>
       </div>
-      {user && isHome ? (
-        <p className="text-muted mt-2 text-right text-sm">
-          Signed in as <span className="text-ink">{user.displayName}</span>
-        </p>
-      ) : null}
     </header>
   )
 }

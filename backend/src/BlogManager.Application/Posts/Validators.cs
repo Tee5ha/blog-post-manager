@@ -59,5 +59,9 @@ public sealed class PostListQueryValidator : AbstractValidator<PostListQuery>
         RuleFor(x => x.Author)
             .Must(author => author is null || author == "me")
             .WithMessage("Author filter only supports 'me'.");
+
+        RuleFor(x => x.AuthorId)
+            .Null().When(x => x.Author is not null)
+            .WithMessage("Use either author=me or authorId, not both.");
     }
 }

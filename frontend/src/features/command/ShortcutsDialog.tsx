@@ -1,7 +1,7 @@
 import { Dialog } from '@/components/ui/dialog'
 
 const shortcuts: [string, string][] = [
-  ['Ctrl K', 'Open search and commands'],
+  ['Ctrl K', 'Open search'],
   ['/', 'Search posts'],
   ['N', 'Write a new post'],
   ['Ctrl S', 'Save in the editor'],
